@@ -4,19 +4,16 @@
 <meta charset="utf-8">
 <title>KYOE SAR THU</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-
 <link rel="manifest" href="manifest.json">
-
-<link rel="apple-touch-icon" sizes="180x180" href="https://i.postimg.cc/VNBCgSY0/Weblogo.png">
-
-<link rel="icon" type="image/png" sizes="192x192" href="https://i.postimg.cc/VNBCgSY0/Weblogo.png">
-
+<link rel="apple-touch-icon" href="https://i.postimg.cc/L473n1hp/Logo.png">
 <meta name="theme-color" content="#071026">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KYOE SAR THU">
-
+<link rel="apple-touch-icon" sizes="180x180" href="https://raw.githubusercontent.com/jjboyk/kyoe-sar-thu-assets/main/Logo-180.png">
+<link rel="icon" sizes="192x192" href="https://raw.githubusercontent.com/jjboyk/kyoe-sar-thu-assets/main/Logo-192.png">
+<link rel="manifest" href="?page=manifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -24,7 +21,14 @@
 <script>
 // ===== Backend ရွေးချယ်မှု =====
 // GitHub Pages မှာ run တဲ့အခါ google.script.run မရှိလို့ fetch နဲ့ Apps Script Web App ကို ခေါ်တယ်
-const API_URL = "https://script.google.com/macros/s/AKfycbwVxvTYd1KKUEaMLlWfMXoqBbJlEIlmlwl0DxnJGuwuTnT48_jQoBVZ28Qpx-BI4yUfpA/exec";   // 👈 Apps Script ရဲ့ Web app URL (/exec နဲ့ဆုံးတာ) ကို ဒီမှာ ထည့်
+let API_URL = "https://script.google.com/macros/s/AKfycbwVxvTYd1KKUEaMLlWfMXoqBbJlEIlmlwl0DxnJGuwuTnT48_jQoBVZ28Qpx-BI4yUfpA/exec";   // ဒီမှာ URL ထည့်လည်းရ၊ မထည့်ရင် ပထမဆုံးဖွင့်တဲ့အခါ app က မေးပြီး မှတ်ထားမယ်
+try { if (API_URL.indexOf("PASTE_") === 0) API_URL = localStorage.getItem("kst_api") || ""; } catch (e) { API_URL = ""; }
+function askApiUrl(){
+  var u = window.prompt("Apps Script Web App URL (https://script.google.com/macros/s/.../exec) ကို ထည့်ပါ");
+  u = (u || "").trim();
+  if (/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(u)) { API_URL = u; try { localStorage.setItem("kst_api", u); } catch (e) {} return true; }
+  return false;
+}
 (function(){
   if (window.google && window.google.script && window.google.script.run) return;
   function chain(ok, fail){
@@ -34,15 +38,19 @@ const API_URL = "https://script.google.com/macros/s/AKfycbwVxvTYd1KKUEaMLlWfMXoq
       return function(){
         var args = Array.prototype.slice.call(arguments);
         var fail_ = function(msg){ if (fail) fail({ message: msg }); else console.error(msg); };
-        if (API_URL.indexOf("PASTE_") === 0) { fail_("index.html ထဲက API_URL ကို မထည့်ရသေးပါ"); return; }
+        if (!API_URL && !askApiUrl()) { fail_("Web App URL မထည့်ရသေးပါ — စာမျက်နှာကို refresh လုပ်ပြီး URL (/exec နဲ့ဆုံးတာ) ထည့်ပါ"); return; }
         fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },   // preflight မဖြစ်အောင်
           body: JSON.stringify({ fn: prop, args: args })
         })
-        .then(function(r){ return r.json(); })
-        .then(function(j){ if (j && j.ok) { if (ok) ok(j.result); } else fail_((j && j.error) || "Server error"); })
-        .catch(function(){ fail_("Server နဲ့ ချိတ်ဆက်လို့မရပါ"); });
+        .then(function(r){ return r.text(); })
+        .then(function(t){
+          var j; try { j = JSON.parse(t); } catch (e) { fail_("Server က မှန်တဲ့အဖြေ မပြန်ပါ — Code.gs အသစ်ကို Deploy → New version နဲ့ တင်ထားလား စစ်ပါ"); return; }
+          if (j && j.ok) { if (ok) ok(j.result); } else fail_((j && j.error) || "Server error");
+        }, function(){
+          fail_("Server ကို မချိတ်နိုင်ပါ — Web app ကို 'Who has access: Anyone' နဲ့ deploy ထားလား၊ ထည့်ထားတဲ့ URL မှန်လား စစ်ပါ");
+        });
       };
     }});
   }
@@ -227,6 +235,12 @@ select.field{appearance:auto}
 /* ---------- list ---------- */
 .sel{max-width:230px}
 .acts{display:flex;gap:8px}
+details.fold{padding:0}details.fold>summary{list-style:none;cursor:pointer;padding:16px;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:space-between}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"›";font-size:24px;line-height:1;transition:transform .2s;opacity:.6}
+details.fold[open]>summary::after{transform:rotate(90deg)}
+details.fold .accbody{padding:0 16px 16px}
+.list-tools{display:flex;gap:8px}.list-tools .icon-btn{flex:1;width:auto;grid-auto-flow:column;gap:6px;font-size:13px;font-weight:700}
 .sum .range{font-weight:800;font-size:15px;text-align:center}
 .sum .ctr{flex:1;text-align:center}
 .sumgrid{display:grid;grid-template-columns:1fr 1fr;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
@@ -350,7 +364,7 @@ select.field{appearance:auto}
           <button class="mini" data-act="dateYest">မနေ့က</button>
         </div>
         <div id="dupHint" class="hint err hidden">⚠️ ဒီရက်စွဲ မှတ်ပြီးသားပါ</div>
-        <label class="lbl">အလုပ်ထွက်ချိန်</label>
+        <label class="lbl">အလုပ်ဆင်းချိန်</label>
         <div class="opts" id="chipsSingle"></div>
         <div id="offBoxS" class="hidden"><label class="lbl">ပိတ်ရက်မှာ အလုပ်ဆင်းရင် ရမယ့်ငွေ (฿) — မဆင်းရင် 0</label><input type="number" id="offPayS" class="field" inputmode="decimal" min="0" value="0"></div>
         <div class="preview" id="addPreview"></div>
@@ -364,7 +378,7 @@ select.field{appearance:auto}
             <div><label class="lbl">စတင်ရက်</label><input type="date" id="bulkStart" class="field"></div>
             <div><label class="lbl">ပြီးဆုံးရက်</label><input type="date" id="bulkEnd" class="field"></div>
           </div>
-          <label class="lbl">အလုပ်ထွက်ချိန် (အားလုံးအတွက်)</label>
+          <label class="lbl">အလုပ်ဆင်းချိန် (အားလုံးအတွက်)</label>
           <div class="opts" id="chipsBulk"></div>
           <label class="lbl">ပိတ်ရက်/ကျော်မယ့် နေ့တွေ (ဥပမာ တနင်္ဂနွေ) ကို ရွေးပါ</label>
           <div class="seg s2" id="bulkModeSeg"><button data-act="bmode" data-m="off">🌴 ပိတ်ရက်အဖြစ် မှတ်မယ်</button><button data-act="bmode" data-m="skip">⏭ မမှတ်ပဲ ကျော်မယ်</button></div>
@@ -380,11 +394,11 @@ select.field{appearance:auto}
     <section class="view" id="v-list"><div class="stack">
       <div class="rowb">
         <div class="msel"><select id="monthSel" class="field sel"></select><select id="yearSel" class="field sel"></select></div>
-        <div class="acts">
-          <button class="icon-btn" data-act="pdf" aria-label="PDF" title="PDF"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></button>
-          <button class="icon-btn" data-act="csv" aria-label="CSV" title="CSV"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg></button>
-          <button class="icon-btn" data-act="share" aria-label="Share" title="Share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
-        </div>
+      </div>
+      <div class="list-tools">
+        <button class="icon-btn" data-act="pdf"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>PDF</button>
+        <button class="icon-btn" data-act="csv"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></svg>CSV (Excel)</button>
+        <button class="icon-btn" data-act="share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>
       </div>
       <div id="listBody"></div>
     </div></section>
@@ -397,7 +411,7 @@ select.field{appearance:auto}
       <div class="card prof">
         <button class="avatar" id="avatar" data-act="photoPick" aria-label="Profile ပုံ">?</button>
         <div style="min-width:0"><div style="font-weight:800;font-size:18px" id="setName"></div><div class="muted sm" id="setMail" style="overflow:hidden;text-overflow:ellipsis"></div>
-          <div class="photo-act"><button class="mini" data-act="photoPick">📷 ပုံထည့်/ပြောင်း</button><button class="mini hidden" id="photoDel" data-act="photoDel">ပုံဖျက်</button></div></div>
+          <div class="photo-act"><button class="mini" data-act="photoPick">📷 Profileပုံထည့်မည်/ပြောင်းမည်</button><button class="mini hidden" id="photoDel" data-act="photoDel">ပုံဖျက်</button></div></div>
         <input type="file" id="photoIn" accept="image/*" class="hidden">
       </div>
 
@@ -416,8 +430,7 @@ select.field{appearance:auto}
         <p class="hint muted">မှတ်တမ်း၊ ပင်မ၊ အစီရင်ခံစာ၊ PDF တို့မှာ ဒီကာလစီ စုပေါင်းပြပါမယ်။ ကာလပြည့်ရင် lock ချပါတယ် (၁ လ မှာတော့ lock မချပါ)။</p>
       </div>
 
-      <div class="card">
-        <h3 class="h">လုပ်ခနှုန်း</h3>
+      <details class="card fold"><summary>💰 လုပ်ခနှုန်း</summary><div class="accbody">
         <label class="lbl" style="margin-top:0">နေ့စားလုပ်ခ (฿)</label><input id="setDaily" type="number" inputmode="decimal" class="field">
         <label class="lbl">OT တစ်နာရီ (฿)</label><input id="setOt" type="number" inputmode="decimal" class="field">
         <label class="lbl">နေ့တစ်ဝက်လုပ်ခ (฿)</label><input id="setHalf" type="number" inputmode="decimal" class="field">
@@ -425,20 +438,18 @@ select.field{appearance:auto}
         <label class="lbl">လစဉ် ရည်မှန်းချက် (฿) — မထည့်လည်းရ</label><input id="setGoal" type="number" inputmode="decimal" class="field" placeholder="ဥပမာ 12000">
         <p class="hint muted">* နှုန်းပြောင်းရင် နောက်ထပ်ထည့်မယ့် record တွေမှာပဲ သက်ရောက်မယ်။ ရှိပြီးသား record တွေ မပြောင်းပါဘူး။</p>
         <button class="btn primary block" data-act="saveRates" style="margin-top:12px">သိမ်းမယ်</button>
-      </div>
+      </div></details>
 
-      <div class="card">
-        <h3 class="h">Email</h3>
+      <details class="card fold"><summary>✉️ Email</summary><div class="accbody">
         <input id="setEmail" type="email" class="field" placeholder="name@example.com">
         <button class="btn ghost block" data-act="saveEmail" style="margin-top:12px">Email သိမ်းမယ်</button>
-      </div>
+      </div></details>
 
-      <div class="card">
-        <h3 class="h">Password ပြောင်းရန်</h3>
+      <details class="card fold"><summary>🔒 Password ပြောင်းရန်</summary><div class="accbody">
         <input id="oldPass" type="password" class="field" placeholder="Password အဟောင်း" autocomplete="current-password">
         <input id="newPass" type="password" class="field" placeholder="Password အသစ်" autocomplete="new-password" style="margin-top:10px">
         <button class="btn ghost block" data-act="changePass" style="margin-top:12px">Password ပြောင်းမယ်</button>
-      </div>
+      </div></details>
 
       <button class="btn danger block" data-act="logout">Logout</button>
       <p class="foot">DEVELOPER BY BO HEIN</p>
@@ -661,7 +672,7 @@ function toggleAuth(){
   resetCode(); $("#authBtn").textContent=authLabel();
   $("#authToggle").textContent=reg?"Login ပြန်ဝင်မယ်":"အကောင့်အသစ်ဖွင့်မယ်";
 }
-const authLabel=()=>authMode==="login"?"LOGIN":(state.codeSent?"REGISTER":"Email ကုတ်ပို့မယ်");
+const authLabel=()=>authMode==="login"?"LOGIN":(state.codeSent?"REGISTER":"Email ကုတ်တောင်းမယ်");
 let resendT=null;
 function resetCode(){
   state.codeSent=null; clearInterval(resendT); const b=$("#codeBox"); if(b)b.classList.add("hidden"); const c=$("#regCode"); if(c)c.value="";
@@ -819,7 +830,7 @@ function renderHome(month,cur,nxt){
       (todayRec.status==="full"?"ထွက်ချိန် "+esc(outLabel(todayRec))+" · OT "+num(todayRec.ot)+" hr":"")+'</div></div>'+
       '<div style="text-align:right"><div class="gold" style="font-weight:800">'+baht(todayRec.pay)+'</div><button class="link sm" data-act="editToday">ပြင်မယ်</button></div></div>';
   }else{
-    todayHtml='<div class="st"><div class="em">⏰</div><div style="flex:1"><div style="font-weight:700">ဒီနေ့ မှတ်မလား?</div><div class="muted sm">ထွက်ချိန်ကို တစ်ချက်နှိပ်ရုံပဲ</div></div></div>'+
+    todayHtml='<div class="st"><div class="em">⏰</div><div style="flex:1"><div style="font-weight:700">ဒီနေ့ အလုပ်ရက်မှတ်မလား?</div><div class="muted sm">အလုပ်ဆင်းချိန်ကို တစ်ချက်နှိပ်လိုက်ပါ</div></div></div>'+
       '<div class="quick">'+OPTIONS.map(o=>'<button class="qbtn '+(o.kind||"")+'" data-act="quick" data-v="'+o.v+'">'+esc(o.t)+'<small>'+esc(o.s)+'</small></button>').join("")+'</div>';
   }
 
