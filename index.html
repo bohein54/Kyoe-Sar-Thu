@@ -24,7 +24,7 @@
 let API_URL = "https://script.google.com/macros/s/AKfycbwVxvTYd1KKUEaMLlWfMXoqBbJlEIlmlwl0DxnJGuwuTnT48_jQoBVZ28Qpx-BI4yUfpA/exec";   // ဒီမှာ URL ထည့်လည်းရ၊ မထည့်ရင် ပထမဆုံးဖွင့်တဲ့အခါ app က မေးပြီး မှတ်ထားမယ်
 try { if (API_URL.indexOf("PASTE_") === 0) API_URL = localStorage.getItem("kst_api") || ""; } catch (e) { API_URL = ""; }
 function askApiUrl(){
-  var u = window.prompt("Apps Script Web App URL (https://script.google.com/macros/s/.../exec) ကို ထည့်ပါ");
+  var u = window.prompt("Apps Script Web App URL (https://script.google.com/macros/s/AKfycbwVxvTYd1KKUEaMLlWfMXoqBbJlEIlmlwl0DxnJGuwuTnT48_jQoBVZ28Qpx-BI4yUfpA/exec) ကို ထည့်ပါ");
   u = (u || "").trim();
   if (/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(u)) { API_URL = u; try { localStorage.setItem("kst_api", u); } catch (e) {} return true; }
   return false;
@@ -38,7 +38,7 @@ function askApiUrl(){
       return function(){
         var args = Array.prototype.slice.call(arguments);
         var fail_ = function(msg){ if (fail) fail({ message: msg }); else console.error(msg); };
-        if (!API_URL && !askApiUrl()) { fail_("Web App URL မထည့်ရသေးပါ — စာမျက်နှာကို refresh လုပ်ပြီး URL (/exec နဲ့ဆုံးတာ) ထည့်ပါ"); return; }
+        if (!API_URL && !askApiUrl()) { fail_("Web App URL မထည့်ရသေးပါ — စာမျက်နှာကို refresh လုပ်ပြီး App URL ကိုထည့်ပါ"); return; }
         fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },   // preflight မဖြစ်အောင်
@@ -46,10 +46,10 @@ function askApiUrl(){
         })
         .then(function(r){ return r.text(); })
         .then(function(t){
-          var j; try { j = JSON.parse(t); } catch (e) { fail_("Server က မှန်တဲ့အဖြေ မပြန်ပါ — Code.gs အသစ်ကို Deploy → New version နဲ့ တင်ထားလား စစ်ပါ"); return; }
+          var j; try { j = JSON.parse(t); } catch (e) { fail_("Server  မှန်ကန်မှုမရှိပါ "); return; }
           if (j && j.ok) { if (ok) ok(j.result); } else fail_((j && j.error) || "Server error");
         }, function(){
-          fail_("Server ကို မချိတ်နိုင်ပါ — Web app ကို 'Who has access: Anyone' နဲ့ deploy ထားလား၊ ထည့်ထားတဲ့ URL မှန်လား စစ်ပါ");
+          fail_("Server ကို မချိတ်နိုင်ပါ ");
         });
       };
     }});
@@ -241,7 +241,8 @@ details.fold>summary::after{content:"›";font-size:24px;line-height:1;transitio
 details.fold[open]>summary::after{transform:rotate(90deg)}
 details.fold .accbody{padding:0 16px 16px}
 .list-tools{display:flex;gap:8px}.list-tools .icon-btn{flex:1;width:auto;grid-auto-flow:column;gap:6px;font-size:13px;font-weight:700}
-.sum .range{font-weight:800;font-size:15px;text-align:center}
+.sum .range{font-weight:800;font-size:clamp(12px,4.1vw,17px);white-space:nowrap;letter-spacing:0;text-align:center;color:var(--range,var(--text));text-shadow:0 0 14px color-mix(in srgb,var(--range,transparent) 35%,transparent)}
+.swatches{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}.sw{width:38px;height:38px;border-radius:50%;border:3px solid transparent;outline:1px solid var(--line)}.sw.on{border-color:var(--text)}
 .sum .ctr{flex:1;text-align:center}
 .sumgrid{display:grid;grid-template-columns:1fr 1fr;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .sumgrid small{display:block;font-size:11.5px;color:var(--muted)}
@@ -380,8 +381,8 @@ details.fold .accbody{padding:0 16px 16px}
           </div>
           <label class="lbl">အလုပ်ဆင်းချိန် (အားလုံးအတွက်)</label>
           <div class="opts" id="chipsBulk"></div>
-          <label class="lbl">ပိတ်ရက်/ကျော်မယ့် နေ့တွေ (ဥပမာ တနင်္ဂနွေ) ကို ရွေးပါ</label>
-          <div class="seg s2" id="bulkModeSeg"><button data-act="bmode" data-m="off">🌴 ပိတ်ရက်အဖြစ် မှတ်မယ်</button><button data-act="bmode" data-m="skip">⏭ မမှတ်ပဲ ကျော်မယ်</button></div>
+          <label class="lbl">ပိတ်ရက်/ကျော်မယ့် နေ့တွေကို ရွေးပါ</label>
+          <div class="seg s2" id="bulkModeSeg"><button data-act="bmode" data-m="off">🌴 အလုပ်ပိတ်ရက်အဖြစ် မှတ်မယ်</button><button data-act="bmode" data-m="skip">⏭ မမှတ်ပဲ ကျော်မယ်</button></div>
           <div class="wd" id="bulkWd" style="margin-top:8px"></div>
           <div id="offBoxB" class="hidden"><label class="lbl">ပိတ်ရက်တွေမှာ အလုပ်ဆင်းရင် ရမယ့်ငွေ (฿) — မဆင်းရင် 0</label><input type="number" id="offPayB" class="field" inputmode="decimal" min="0" value="0"></div>
           <p class="hint muted" id="bulkInfo"></p>
@@ -411,7 +412,7 @@ details.fold .accbody{padding:0 16px 16px}
       <div class="card prof">
         <button class="avatar" id="avatar" data-act="photoPick" aria-label="Profile ပုံ">?</button>
         <div style="min-width:0"><div style="font-weight:800;font-size:18px" id="setName"></div><div class="muted sm" id="setMail" style="overflow:hidden;text-overflow:ellipsis"></div>
-          <div class="photo-act"><button class="mini" data-act="photoPick">📷 Profileပုံထည့်မည်/ပြောင်းမည်</button><button class="mini hidden" id="photoDel" data-act="photoDel">ပုံဖျက်</button></div></div>
+          <div class="photo-act"><button class="mini" data-act="photoPick">📷 ပုံထည့်/ပြောင်း</button><button class="mini hidden" id="photoDel" data-act="photoDel">ပုံဖျက်</button></div></div>
         <input type="file" id="photoIn" accept="image/*" class="hidden">
       </div>
 
@@ -422,6 +423,8 @@ details.fold .accbody{padding:0 16px 16px}
           <button data-act="theme" data-t="dark">🌙 Dark</button>
           <button data-act="theme" data-t="light">☀️ Light</button>
         </div>
+        <label class="lbl">မှတ်တမ်းထိပ်က ရက်စွဲစာလုံး အရောင်</label>
+        <div class="swatches" id="rangeSw"></div>
       </div>
 
       <div class="card">
@@ -563,7 +566,16 @@ function applyTheme(t){
   const m=$('meta[name="theme-color"]'); if(m)m.setAttribute("content",dark?"#071026":"#eef3fb");
   $$("#themeSeg button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
 }
-function setTheme(t){store.set(THEME_KEY,t);applyTheme(t);}
+function setTheme(t){store.set(THEME_KEY,t);applyTheme(t);applyRange();}
+/* ရက်စွဲစာလုံး အရောင် (dark, light အတွက် တစ်မျိုးစီ) */
+const RANGE_KEY="kst_range", RANGE_COLORS={cyan:["#5EEAD4","#0B7A75"],gold:["#FFD166","#B45309"],pink:["#FF8FC7","#BE185D"],green:["#86EFAC","#15803D"],orange:["#FFA45C","#C2410C"],white:["#FFFFFF","#0F172A"]};
+function isDark(){const t=document.documentElement.getAttribute("data-theme")||"auto";return t==="dark"||(t==="auto"&&!(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches));}
+function applyRange(){
+  let id=store.get(RANGE_KEY)||"cyan"; if(!RANGE_COLORS[id])id="cyan";
+  document.documentElement.style.setProperty("--range",RANGE_COLORS[id][isDark()?0:1]);
+  const box=$("#rangeSw"); if(box){box.innerHTML=Object.keys(RANGE_COLORS).map(k=>'<button class="sw'+(k===id?' on':'')+'" data-act="rangeColor" data-c="'+k+'" aria-label="'+k+'" style="background:'+RANGE_COLORS[k][isDark()?0:1]+'"></button>').join("");}
+}
+if(window.matchMedia)try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyRange);}catch(e){}
 
 /* ---------- server calls ---------- */
 function call(fn,...args){
@@ -672,7 +684,7 @@ function toggleAuth(){
   resetCode(); $("#authBtn").textContent=authLabel();
   $("#authToggle").textContent=reg?"Login ပြန်ဝင်မယ်":"အကောင့်အသစ်ဖွင့်မယ်";
 }
-const authLabel=()=>authMode==="login"?"LOGIN":(state.codeSent?"REGISTER":"Email ကုတ်တောင်းမယ်");
+const authLabel=()=>authMode==="login"?"LOGIN":(state.codeSent?"REGISTER":"Email ကုတ်တောင်းမယ်;
 let resendT=null;
 function resetCode(){
   state.codeSent=null; clearInterval(resendT); const b=$("#codeBox"); if(b)b.classList.add("hidden"); const c=$("#regCode"); if(c)c.value="";
@@ -830,7 +842,7 @@ function renderHome(month,cur,nxt){
       (todayRec.status==="full"?"ထွက်ချိန် "+esc(outLabel(todayRec))+" · OT "+num(todayRec.ot)+" hr":"")+'</div></div>'+
       '<div style="text-align:right"><div class="gold" style="font-weight:800">'+baht(todayRec.pay)+'</div><button class="link sm" data-act="editToday">ပြင်မယ်</button></div></div>';
   }else{
-    todayHtml='<div class="st"><div class="em">⏰</div><div style="flex:1"><div style="font-weight:700">ဒီနေ့ အလုပ်ရက်မှတ်မလား?</div><div class="muted sm">အလုပ်ဆင်းချိန်ကို တစ်ချက်နှိပ်လိုက်ပါ</div></div></div>'+
+    todayHtml='<div class="st"><div class="em">⏰</div><div style="flex:1"><div style="font-weight:700">ဒီနေ့ မှတ်မလား?</div><div class="muted sm">ထွက်ချိန်ကို တစ်ချက်နှိပ်ရုံပဲ</div></div></div>'+
       '<div class="quick">'+OPTIONS.map(o=>'<button class="qbtn '+(o.kind||"")+'" data-act="quick" data-v="'+o.v+'">'+esc(o.t)+'<small>'+esc(o.s)+'</small></button>').join("")+'</div>';
   }
 
@@ -1341,7 +1353,7 @@ function renderSettings(){
   $("#setOffPay").value=me.offPay||"";
   $("#setName").textContent=me.username; $("#setMail").textContent=me.email||"Email မထည့်ရသေးပါ";
   $("#setDaily").value=me.daily; $("#setOt").value=me.ot; $("#setHalf").value=me.half; $("#setGoal").value=me.goal||"";
-  $("#setEmail").value=me.email||""; applyTheme(store.get(THEME_KEY)||"auto");
+  $("#setEmail").value=me.email||""; applyTheme(store.get(THEME_KEY)||"auto"); applyRange();
 }
 function saveRates(){
   call("updateProfile",token,$("#setDaily").value,$("#setOt").value,$("#setHalf").value,$("#setGoal").value||0,me.period,$("#setOffPay").value||0).then(p=>{
@@ -1390,6 +1402,7 @@ const ACTIONS={
   yb:a=>{const i=+a.dataset.i;state.yearSel=i;$$("#reportBody .ybars .bar").forEach((b,k)=>b.classList.toggle("sel",k===i));$("#yrCap").innerHTML=yrCap(state.year[i]);},
   openMonth:a=>{state.month=a.dataset.m;state.monthPicked=true;state.page=0;state.unlocked.clear();go("list");},
   theme:a=>setTheme(a.dataset.t),
+  rangeColor:a=>{store.set(RANGE_KEY,a.dataset.c);applyRange();},
   saveRates:()=>saveRates(), saveEmail:()=>saveEmail(), changePass:()=>changePass(),
   logout:()=>logout(),
   askMailSave:a=>saveAskMail(a),
@@ -1435,6 +1448,7 @@ $$("input[type=password]").forEach(i=>{
 
 /* ---------- boot ---------- */
 applyTheme(store.get(THEME_KEY)||"auto");
+applyRange();
 if(window.matchMedia){try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if((store.get(THEME_KEY)||"auto")==="auto")applyTheme("auto");});}catch(e){}}
 tryResume();
 </script>
