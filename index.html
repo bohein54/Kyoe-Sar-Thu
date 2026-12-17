@@ -24,7 +24,7 @@
 let API_URL = "https://script.google.com/macros/s/AKfycbwVxvTYd1KKUEaMLlWfMXoqBbJlEIlmlwl0DxnJGuwuTnT48_jQoBVZ28Qpx-BI4yUfpA/exec";   // ဒီမှာ URL ထည့်လည်းရ၊ မထည့်ရင် ပထမဆုံးဖွင့်တဲ့အခါ app က မေးပြီး မှတ်ထားမယ်
 try { if (API_URL.indexOf("PASTE_") === 0) API_URL = localStorage.getItem("kst_api") || ""; } catch (e) { API_URL = ""; }
 function askApiUrl(){
-  var u = window.prompt(") ကို ထည့်ပါ");
+  var u = window.prompt("Apps Script Web App URL (https://script.google.com/macros/s/.../exec) ကို ထည့်ပါ");
   u = (u || "").trim();
   if (/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(u)) { API_URL = u; try { localStorage.setItem("kst_api", u); } catch (e) {} return true; }
   return false;
@@ -38,7 +38,7 @@ function askApiUrl(){
       return function(){
         var args = Array.prototype.slice.call(arguments);
         var fail_ = function(msg){ if (fail) fail({ message: msg }); else console.error(msg); };
-        if (!API_URL && !askApiUrl()) { fail_("Web App URL မထည့်ရသေးပါ — စာမျက်နှာကို refresh လုပ်ပြီး App URL ကိုထည့်ပါ"); return; }
+        if (!API_URL && !askApiUrl()) { fail_("Web App URL မထည့်ရသေးပါ — စာမျက်နှာကို refresh လုပ်ပြီး URL (/exec နဲ့ဆုံးတာ) ထည့်ပါ"); return; }
         fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },   // preflight မဖြစ်အောင်
@@ -46,10 +46,10 @@ function askApiUrl(){
         })
         .then(function(r){ return r.text(); })
         .then(function(t){
-          var j; try { j = JSON.parse(t); } catch (e) { fail_("Server  မှန်ကန်မှုမရှိပါ "); return; }
+          var j; try { j = JSON.parse(t); } catch (e) { fail_("Server က မှန်တဲ့အဖြေ မပြန်ပါ — Code.gs အသစ်ကို Deploy → New version နဲ့ တင်ထားလား စစ်ပါ"); return; }
           if (j && j.ok) { if (ok) ok(j.result); } else fail_((j && j.error) || "Server error");
         }, function(){
-          fail_("Server ကို မချိတ်နိုင်ပါ ");
+          fail_("Server ကို မချိတ်နိုင်ပါ — Web app ကို 'Who has access: Anyone' နဲ့ deploy ထားလား၊ ထည့်ထားတဲ့ URL မှန်လား စစ်ပါ");
         });
       };
     }});
@@ -365,7 +365,7 @@ details.fold .accbody{padding:0 16px 16px}
           <button class="mini" data-act="dateYest">မနေ့က</button>
         </div>
         <div id="dupHint" class="hint err hidden">⚠️ ဒီရက်စွဲ မှတ်ပြီးသားပါ</div>
-        <label class="lbl">အလုပ်ဆင်းချိန်</label>
+        <label class="lbl">အလုပ်ထွက်ချိန်</label>
         <div class="opts" id="chipsSingle"></div>
         <div id="offBoxS" class="hidden"><label class="lbl">ပိတ်ရက်မှာ အလုပ်ဆင်းရင် ရမယ့်ငွေ (฿) — မဆင်းရင် 0</label><input type="number" id="offPayS" class="field" inputmode="decimal" min="0" value="0"></div>
         <div class="preview" id="addPreview"></div>
@@ -379,10 +379,10 @@ details.fold .accbody{padding:0 16px 16px}
             <div><label class="lbl">စတင်ရက်</label><input type="date" id="bulkStart" class="field"></div>
             <div><label class="lbl">ပြီးဆုံးရက်</label><input type="date" id="bulkEnd" class="field"></div>
           </div>
-          <label class="lbl">အလုပ်ဆင်းချိန် (အားလုံးအတွက်)</label>
+          <label class="lbl">အလုပ်ထွက်ချိန် (အားလုံးအတွက်)</label>
           <div class="opts" id="chipsBulk"></div>
-          <label class="lbl">ပိတ်ရက်/ကျော်မယ့် နေ့တွေကို ရွေးပါ</label>
-          <div class="seg s2" id="bulkModeSeg"><button data-act="bmode" data-m="off">🌴 အလုပ်ပိတ်ရက်အဖြစ် မှတ်မယ်</button><button data-act="bmode" data-m="skip">⏭ မမှတ်ပဲ ကျော်မယ်</button></div>
+          <label class="lbl">ပိတ်ရက်/ကျော်မယ့် နေ့တွေ (ဥပမာ တနင်္ဂနွေ) ကို ရွေးပါ</label>
+          <div class="seg s2" id="bulkModeSeg"><button data-act="bmode" data-m="off">🌴 ပိတ်ရက်အဖြစ် မှတ်မယ်</button><button data-act="bmode" data-m="skip">⏭ မမှတ်ပဲ ကျော်မယ်</button></div>
           <div class="wd" id="bulkWd" style="margin-top:8px"></div>
           <div id="offBoxB" class="hidden"><label class="lbl">ပိတ်ရက်တွေမှာ အလုပ်ဆင်းရင် ရမယ့်ငွေ (฿) — မဆင်းရင် 0</label><input type="number" id="offPayB" class="field" inputmode="decimal" min="0" value="0"></div>
           <p class="hint muted" id="bulkInfo"></p>
@@ -684,7 +684,7 @@ function toggleAuth(){
   resetCode(); $("#authBtn").textContent=authLabel();
   $("#authToggle").textContent=reg?"Login ပြန်ဝင်မယ်":"အကောင့်အသစ်ဖွင့်မယ်";
 }
-const authLabel=()=>authMode==="login"?"LOGIN":(state.codeSent?"REGISTER":"Email ကုတ်တောင်းမယ်;
+const authLabel=()=>authMode==="login"?"LOGIN":(state.codeSent?"REGISTER":"Email ကုတ်ပို့မယ်");
 let resendT=null;
 function resetCode(){
   state.codeSent=null; clearInterval(resendT); const b=$("#codeBox"); if(b)b.classList.add("hidden"); const c=$("#regCode"); if(c)c.value="";
