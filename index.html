@@ -24,7 +24,7 @@
 let API_URL = "https://script.google.com/macros/s/AKfycbwVxvTYd1KKUEaMLlWfMXoqBbJlEIlmlwl0DxnJGuwuTnT48_jQoBVZ28Qpx-BI4yUfpA/exec";   // ဒီမှာ URL ထည့်လည်းရ၊ မထည့်ရင် ပထမဆုံးဖွင့်တဲ့အခါ app က မေးပြီး မှတ်ထားမယ်
 try { if (API_URL.indexOf("PASTE_") === 0) API_URL = localStorage.getItem("kst_api") || ""; } catch (e) { API_URL = ""; }
 function askApiUrl(){
-  var u = window.prompt("Apps Script Web App URL (https://script.google.com/macros/s/AKfycbwVxvTYd1KKUEaMLlWfMXoqBbJlEIlmlwl0DxnJGuwuTnT48_jQoBVZ28Qpx-BI4yUfpA/exec) ကို ထည့်ပါ");
+  var u = window.prompt(") ကို ထည့်ပါ");
   u = (u || "").trim();
   if (/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(u)) { API_URL = u; try { localStorage.setItem("kst_api", u); } catch (e) {} return true; }
   return false;
