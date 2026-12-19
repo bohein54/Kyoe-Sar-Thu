@@ -46,7 +46,7 @@ function askApiUrl(){
         })
         .then(function(r){ return r.text(); })
         .then(function(t){
-          var j; try { j = JSON.parse(t); } catch (e) { fail_("Server က မှန်တဲ့အဖြေ မပြန်ပါ "); return; }
+          var j; try { j = JSON.parse(t); } catch (e) { fail_("Server မှားနေပါသည် "); return; }
           if (j && j.ok) { if (ok) ok(j.result); } else fail_((j && j.error) || "Server error");
         }, function(){
           fail_("Server ကို မချိတ်နိုင်ပါ");
@@ -304,6 +304,33 @@ details.fold .accbody{padding:0 16px 16px}
 .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
 .sheet textarea.field{min-height:110px;resize:vertical}
 @media (min-width:700px){.overlay{align-items:center}.sheet{border-radius:26px}}
+.page{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:var(--bg1);padding-top:env(safe-area-inset-top)}
+.phead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.phead>div{flex:1;min-width:0}.phead b{display:block;font-size:16px}.phead small{font-size:12px;color:var(--muted)}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.bub{max-width:82%;padding:9px 12px;border-radius:16px;font-size:15px;line-height:1.5;word-break:break-word}
+.bub small{display:block;font-size:10.5px;opacity:.65;margin-top:3px;text-align:right}
+.bub.me{align-self:flex-end;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);border-bottom-right-radius:5px}
+.bub.them{align-self:flex-start;background:var(--card-2);border:1px solid var(--line);border-bottom-left-radius:5px}
+.dsep{align-self:center;font-size:11px;color:var(--faint);margin:6px 0}
+.chat-empty{text-align:center;margin:auto;padding:20px;font-size:14px}
+.composer{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg1)}
+.composer textarea{flex:1;resize:none;max-height:110px;min-height:46px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--field);outline:none;font-size:16px;font-family:inherit;color:var(--text)}
+.composer .btn{padding:13px 18px}
+.admbody{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.urow{padding:14px}.urow .top2{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.urow b{font-size:16px;word-break:break-all}.urow .em2{font-size:13px;color:var(--muted);word-break:break-all}
+.st{font-size:11px;font-weight:800;letter-spacing:.06em;padding:3px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.st.PENDING{color:var(--gold)}.st.APPROVED{color:var(--ok)}.st.BLOCKED{color:var(--danger)}
+.urow .acts{display:flex;gap:8px;margin-top:10px}.urow .acts .btn{padding:10px 12px;font-size:14px;flex:1}
+.arow{display:flex;gap:10px;align-items:flex-start;padding:10px 12px}.arow .ic{font-size:18px}.arow small{color:var(--muted);font-size:12px}
+.arow b{font-size:14px;word-break:break-all}
+.badge{min-width:20px;height:20px;border-radius:10px;background:var(--danger);color:#fff;font-size:11px;font-weight:800;display:inline-grid;place-items:center;padding:0 6px;margin-left:6px}
+.supportcard{display:flex;align-items:center;gap:10px;width:100%;text-align:left;color:var(--text)}
+.supportcard span{font-weight:800;font-size:16px}.supportcard small{display:block;font-size:12.5px;margin-top:2px}
+.supportcard>div{flex:1}
+.trow{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;color:var(--text)}
+.trow .l{min-width:0;flex:1}.trow .l span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--muted);margin-top:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -338,6 +365,7 @@ details.fold .accbody{padding:0 16px 16px}
     <label class="chk"><input id="rememberMe" type="checkbox" checked> Login မှတ်ထားမယ် (၃၀ ရက်)</label>
     <button id="authBtn" class="btn primary block" data-act="auth" style="margin-top:14px">LOGIN</button>
     <p class="swap"><a id="authToggle" class="link" data-act="authToggle">အကောင့်အသစ်ဖွင့်မယ်</a></p>
+    <p class="swap" style="margin-top:8px"><a class="link sm" data-act="openAdmin" style="opacity:.7">🔐 Admin</a></p>
     <p class="foot">DEVELOPER BY BO HEIN</p>
   </div>
 </div>
@@ -454,6 +482,8 @@ details.fold .accbody{padding:0 16px 16px}
         <button class="btn ghost block" data-act="changePass" style="margin-top:12px">Password ပြောင်းမယ်</button>
       </div></details>
 
+      <button class="card supportcard" data-act="openSupport"><span style="font-size:26px">💬</span><div><span>Customer Support</span><small class="muted">Admin ကို စာပို့ ဆက်သွယ်ရန်</small></div><b id="supBadge" class="badge hidden">0</b><i style="font-style:normal;opacity:.5;font-size:22px">›</i></button>
+
       <button class="btn danger block" data-act="logout">Logout</button>
       <p class="foot">DEVELOPER BY BO HEIN</p>
     </div></section>
@@ -466,6 +496,34 @@ details.fold .accbody{padding:0 16px 16px}
     <button class="tab" data-go="report"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>အစီရင်ခံ</span></button>
     <button class="tab" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>ဆက်တင်</span></button>
   </div></nav>
+</div>
+
+<!-- ============ support chat (user) ============ -->
+<div id="chat" class="page hidden">
+  <div class="phead"><button class="icon-btn" data-act="chatBack" aria-label="back">‹</button><div><b>💬 Customer Support</b><small>Admin နဲ့ စကားပြောရန်</small></div></div>
+  <div id="chatBody" class="msgs"></div>
+  <div class="composer"><textarea id="chatIn" rows="1" maxlength="600" placeholder="စာရိုက်ပါ..."></textarea><button class="btn primary" data-act="chatSend">ပို့</button></div>
+</div>
+
+<!-- ============ admin ============ -->
+<div id="admin" class="page hidden">
+  <div class="phead"><button class="icon-btn" data-act="adminBack" aria-label="back">‹</button><div><b>🔐 Admin</b><small id="admSub">ဝင်ရောက်ရန်</small></div>
+    <button class="icon-btn hidden" id="admRef" data-act="admRefresh" aria-label="refresh"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></button>
+    <button class="mini hidden" id="admOut" data-act="adminOut">Logout</button></div>
+  <div id="admLogin" class="admbody" style="justify-content:center">
+    <div class="card" style="padding:20px"><p class="muted sm" style="margin-bottom:10px">Admin password ထည့်ပါ </p>
+      <input id="admPass" type="password" class="field" placeholder="Admin password" autocomplete="off">
+      <button class="btn primary block" data-act="adminLogin" style="margin-top:12px">ဝင်မယ်</button></div>
+  </div>
+  <div id="admMain" class="hidden" style="display:none;flex:1;min-height:0;flex-direction:column">
+    <div style="padding:12px 14px 0"><div class="seg" id="admTabs"><button data-act="admTab" data-t="users">👥 အသုံးပြုသူ</button><button data-act="admTab" data-t="act">📜 မှတ်တမ်း</button><button data-act="admTab" data-t="chat">💬 Chat</button></div></div>
+    <div id="admBody" class="admbody"></div>
+  </div>
+</div>
+<div id="admChat" class="page hidden" style="z-index:75">
+  <div class="phead"><button class="icon-btn" data-act="admChatBack" aria-label="back">‹</button><div><b id="admChatName">—</b><small id="admChatMail"></small></div></div>
+  <div id="admChatBody" class="msgs"></div>
+  <div class="composer"><textarea id="admIn" rows="1" maxlength="600" placeholder="ပြန်စာရိုက်ပါ..."></textarea><button class="btn primary" data-act="admSend">ပို့</button></div>
 </div>
 
 <div id="toast"></div>
@@ -586,7 +644,8 @@ function call(fn,...args){
 }
 function handleFail(err){
   const msg=(err&&err.message)?err.message:String(err);
-  if(msg.indexOf("AUTH")>=0){toast("Session ကုန်သွားပါပြီ၊ ပြန် login ဝင်ပါ","err");logout(true);}
+  if(msg.indexOf("AUTH_ADMIN")>=0){admLocalOut();toast("Admin session ကုန်ပါပြီ၊ ပြန်ဝင်ပါ","err");}
+  else if(msg.indexOf("AUTH")>=0){toast("Session ကုန်သွားပါပြီ၊ ပြန် login ဝင်ပါ (သို့) အကောင့်ကို ပိတ်ထားနိုင်ပါတယ်","err");logout(true);}
   else toast(msg.replace(/^Error:\s*/,""),"err");
 }
 
@@ -684,7 +743,7 @@ function toggleAuth(){
   resetCode(); $("#authBtn").textContent=authLabel();
   $("#authToggle").textContent=reg?"Login ပြန်ဝင်မယ်":"အကောင့်အသစ်ဖွင့်မယ်";
 }
-const authLabel=()=>authMode==="login"?"LOGIN":(state.codeSent?"REGISTER":"Email ကုတ်တောင်းမယ်");
+const authLabel=()=>authMode==="login"?"LOGIN":(state.codeSent?"REGISTER":"Email ကုတ်ပို့မယ်");
 let resendT=null;
 function resetCode(){
   state.codeSent=null; clearInterval(resendT); const b=$("#codeBox"); if(b)b.classList.add("hidden"); const c=$("#regCode"); if(c)c.value="";
@@ -727,11 +786,18 @@ function submitAuth(){
   }
   p.then(r=>{
     btn.disabled=false; btn.textContent=authLabel();
+    if(r&&r.pending){
+      if(authMode==="register"){$("#password").value="";$("#password2").value="";toggleAuth();}
+      pendingNotice(r.msg); return;
+    }
     if(!r||!r.ok){toast((r&&r.msg)||"မအောင်မြင်ပါ","err");return;}
     if($("#rememberMe").checked)store.set(TOKEN_KEY,r.token); else store.del(TOKEN_KEY);
     $("#password").value=""; $("#password2").value=""; resetCode();
     enterApp(r);
   }).catch(()=>{btn.disabled=false;btn.textContent=authLabel();});
+}
+function pendingNotice(msg){
+  openSheet('<h3 class="sh-t">⏳ Admin ခွင့်ပြုချက် စောင့်ပါ</h3><p class="muted">'+esc(msg||"")+'</p><button class="btn primary block" data-act="dlgNo" style="margin-top:14px">OK</button>');
 }
 function enterApp(r){
   token=r.token; me=r.profile; state.addInit=false; state.recs={}; state.year=null; state.monthPicked=false; state.month=MONTHS[new Date().getMonth()]; state.yr=NOWY(); state.years=[];
@@ -743,6 +809,7 @@ function enterApp(r){
   buildMonthSelect();
   go("home");
   if(!me.email)askEmail();
+  setTimeout(()=>{ if(!token)return; google.script.run.withSuccessHandler(n=>{ if(n>0&&token){setBadge(n);toast("💬 Support က စာပြန်ထားပါတယ်",null,{label:"ဖတ်မယ်",fn:openSupport});} }).withFailureHandler(()=>{}).supportUnread(token); },2500);
 }
 function logout(silent){
   const t=token; token=null; me=null; clearCaches(); store.del(TOKEN_KEY);
@@ -1354,6 +1421,146 @@ function renderSettings(){
   $("#setName").textContent=me.username; $("#setMail").textContent=me.email||"Email မထည့်ရသေးပါ";
   $("#setDaily").value=me.daily; $("#setOt").value=me.ot; $("#setHalf").value=me.half; $("#setGoal").value=me.goal||"";
   $("#setEmail").value=me.email||""; applyTheme(store.get(THEME_KEY)||"auto"); applyRange();
+  google.script.run.withSuccessHandler(setBadge).withFailureHandler(()=>{}).supportUnread(token);
+}
+function setBadge(n){const b=$("#supBadge"); if(!b)return; n=+n||0; b.textContent=n>99?"99+":n; b.classList.toggle("hidden",n<=0);}
+
+/* =====================================================================
+   SUPPORT CHAT (user)
+   ===================================================================== */
+let chatT=null;
+function bubbles(msgs,mine){
+  if(!msgs.length)return '<div class="chat-empty muted">👋 မေးချင်တာ၊ ပြဿနာရှိတာ ရေးပို့လိုက်ပါ။<br>Admin က ပြန်ဖြေပေးပါမယ်</div>';
+  let last="";
+  return msgs.map(m=>{const day=m.t.slice(0,10); const sep=day!==last?'<div class="dsep">'+esc(day)+'</div>':""; last=day;
+    return sep+'<div class="bub '+(m.from===mine?"me":"them")+'"><div>'+esc(m.text)+'</div><small>'+esc(m.t.slice(11))+'</small></div>';}).join("");
+}
+function paintChat(box,msgs,mine,force){
+  const sig=msgs.length+"|"+(msgs.length?msgs[msgs.length-1].t+msgs[msgs.length-1].text:"");
+  if(!force&&box.dataset.sig===sig)return;
+  const near=box.scrollHeight-box.scrollTop-box.clientHeight<90;
+  box.dataset.sig=sig; box.innerHTML=bubbles(msgs,mine);
+  if(near||force)box.scrollTop=box.scrollHeight;
+}
+function pollChat(force){
+  google.script.run.withSuccessHandler(r=>{
+    if(r&&r.ok&&!$("#chat").classList.contains("hidden")){paintChat($("#chatBody"),r.msgs,"USER",force);setBadge(0);}
+  }).withFailureHandler(e=>{const m=(e&&e.message)||""; if(m.indexOf("AUTH")>=0)handleFail(e);}).getSupport(token);
+}
+function openSupport(){
+  closeSheet(); $("#chat").classList.remove("hidden"); const b=$("#chatBody"); b.dataset.sig=""; b.innerHTML='<div class="chat-empty muted">...</div>';
+  pollChat(true); clearInterval(chatT); chatT=setInterval(()=>{if(!document.hidden)pollChat();},8000);
+  setTimeout(()=>$("#chatIn").focus(),300);
+}
+function closeSupport(){clearInterval(chatT);chatT=null;$("#chat").classList.add("hidden");}
+function sendChat(){
+  const i=$("#chatIn"),t=i.value.trim(); if(!t)return;
+  const b=$('[data-act="chatSend"]'); b.disabled=true;
+  call("sendSupport",token,t).then(r=>{
+    b.disabled=false;
+    if(r&&r.ok){i.value="";i.style.height="";paintChat($("#chatBody"),r.msgs,"USER",true);} else toast((r&&r.msg)||"မပို့နိုင်ပါ","err");
+  }).catch(()=>{b.disabled=false;});
+}
+
+/* =====================================================================
+   ADMIN
+   ===================================================================== */
+const ADM_KEY="kst_admin_v1";
+let admTok=null, admTab="users", admT=null, admUser=null, admUsers=[];
+const EV_LABEL={LOGIN:["🟢","Login ဝင်"],LOGOUT:["⚪","Logout ထွက်"],REGISTER:["🆕","အကောင့်အသစ်ဖွင့်"],RESUME:["🔄","App ပြန်ဖွင့်"],LOGIN_FAIL:["⚠️","Password မှား"],
+  LOGIN_PENDING:["⏳","ဝင်ကြည့် (ခွင့်ပြုချက်မရသေး)"],LOGIN_BLOCKED:["⛔","ဝင်ကြည့် (ပိတ်ထား)"],ADMIN_APPROVED:["✅","Admin ခွင့်ပြုလိုက်"],ADMIN_BLOCKED:["⛔","Admin ပိတ်လိုက်"],ADMIN_PENDING:["⏳","Admin စောင့်ခိုင်းလိုက်"]};
+function acall(fn,...args){
+  return new Promise((res,rej)=>{
+    const run=google.script.run.withSuccessHandler(res).withFailureHandler(err=>{handleFail(err);rej(err);});
+    run[fn].apply(run,[admTok].concat(args));
+  });
+}
+function admShow(loggedIn){
+  $("#admLogin").style.display=loggedIn?"none":"";
+  const m=$("#admMain"); m.classList.toggle("hidden",!loggedIn); m.style.display=loggedIn?"flex":"none";
+  $("#admRef").classList.toggle("hidden",!loggedIn); $("#admOut").classList.toggle("hidden",!loggedIn);
+  $("#admSub").textContent=loggedIn?"စီမံခန့်ခွဲရန်":"ဝင်ရောက်ရန်";
+}
+function openAdmin(){
+  $("#admin").classList.remove("hidden"); admTok=store.get(ADM_KEY);
+  if(admTok){admShow(true);admLoad();} else {admShow(false);setTimeout(()=>$("#admPass").focus(),250);}
+}
+function admLocalOut(){admTok=null;store.del(ADM_KEY);clearInterval(admT);$("#admChat").classList.add("hidden");admShow(false);}
+function closeAdmin(){clearInterval(admT);$("#admChat").classList.add("hidden");$("#admin").classList.add("hidden");}
+function adminLogin(btn){
+  const pw=$("#admPass").value; if(!pw){toast("Password ထည့်ပါ","err");return;}
+  btn.disabled=true;
+  call("adminLogin",pw).then(r=>{
+    btn.disabled=false;
+    if(!r||!r.ok){toast((r&&r.msg)||"မဝင်နိုင်ပါ","err");return;}
+    admTok=r.token; store.set(ADM_KEY,admTok); $("#admPass").value=""; admShow(true); admTab="users"; admLoad();
+  }).catch(()=>{btn.disabled=false;});
+}
+function admLoad(){
+  $$("#admTabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===admTab));
+  clearInterval(admT);
+  const body=$("#admBody"); body.innerHTML='<div class="chat-empty muted">...</div>';
+  if(admTab==="users")admUsersView();
+  else if(admTab==="act")admActView();
+  else admChatsView();
+}
+function admBadges(){
+  const pend=admUsers.filter(u=>u.status==="PENDING").length, unread=admUsers.reduce((a,u)=>a+(u.unread||0),0);
+  const tb=$$("#admTabs button");
+  tb[0].innerHTML="👥 အသုံးပြုသူ"+(pend?'<b class="badge">'+pend+'</b>':"");
+  tb[2].innerHTML="💬 Chat"+(unread?'<b class="badge">'+unread+'</b>':"");
+}
+function admUsersView(){
+  acall("adminOverview").then(r=>{
+    if(!r||!r.ok)return; admUsers=r.users; admBadges(); if(admTab!=="users")return;
+    const order={PENDING:0,APPROVED:1,BLOCKED:2};
+    const list=admUsers.slice().sort((a,b)=>(order[a.status]-order[b.status])||String(b.created).localeCompare(String(a.created)));
+    $("#admBody").innerHTML='<p class="muted sm" style="text-align:center">စုစုပေါင်း '+list.length+' ယောက်</p>'+list.map(u=>{
+      const acts=u.status==="PENDING"?'<button class="btn primary" data-act="admSet" data-u="'+esc(u.username)+'" data-s="APPROVED">✅ ခွင့်ပြုမယ်</button><button class="btn danger" data-act="admSet" data-u="'+esc(u.username)+'" data-s="BLOCKED">⛔ ပိတ်မယ်</button>'
+        :u.status==="APPROVED"?'<button class="btn danger" data-act="admSet" data-u="'+esc(u.username)+'" data-s="BLOCKED">⛔ ပိတ်မယ်</button>'
+        :'<button class="btn primary" data-act="admSet" data-u="'+esc(u.username)+'" data-s="APPROVED">✅ ပြန်ဖွင့်မယ်</button>';
+      return '<div class="card urow"><div class="top2"><div><b>'+esc(u.username)+'</b><div class="em2">'+esc(u.email||"—")+'</div></div><span class="st '+u.status+'">'+({PENDING:"စောင့်ဆိုင်း",APPROVED:"အသုံးပြုခွင့်ရှိ",BLOCKED:"ပိတ်ထား"}[u.status]||u.status)+'</span></div>'+
+        '<div class="muted sm" style="margin-top:6px">ဖွင့်ခဲ့: '+esc(u.created||"—")+' · နောက်ဆုံးဝင်: '+esc(u.last||"—")+(u.unread?' · 💬 '+u.unread:"")+'</div><div class="acts">'+acts+'</div></div>';
+    }).join("");
+  }).catch(()=>{});
+}
+function admSet(a){
+  const u=a.dataset.u,s=a.dataset.s;
+  const go_=()=>{a.disabled=true;acall("adminSetStatus",u,s).then(r=>{if(r&&r.ok){admUsers=r.users;toast(s==="APPROVED"?"ခွင့်ပြုပြီးပါပြီ ✓":"ပိတ်ပြီးပါပြီ");admUsersView();}else{a.disabled=false;toast((r&&r.msg)||"မအောင်မြင်ပါ","err");}}).catch(()=>{a.disabled=false;});};
+  if(s==="BLOCKED")confirmBox({title:u+" ကို ပိတ်မလား?",text:"ဝင်ထားတဲ့ စက်တွေပါ ချက်ချင်း logout ဖြစ်သွားမယ်",ok:"ပိတ်မယ်",danger:true}).then(y=>{if(y)go_();});
+  else go_();
+}
+function admActView(){
+  acall("adminActivity",300).then(r=>{
+    if(!r||!r.ok||admTab!=="act")return;
+    $("#admBody").innerHTML=r.items.length?r.items.map(i=>{const l=EV_LABEL[i.ev]||["•",i.ev];
+      return '<div class="card arow"><span class="ic">'+l[0]+'</span><div><b>'+esc(i.user)+'</b> <span class="muted sm">'+esc(l[1])+'</span><br><small>'+esc(i.email||"")+' · '+esc(i.t)+'</small></div></div>';}).join(""):'<div class="chat-empty muted">မှတ်တမ်း မရှိသေးပါ</div>';
+  }).catch(()=>{});
+}
+function admChatsView(){
+  const load=()=>acall("adminChatList").then(r=>{
+    if(!r||!r.ok||admTab!=="chat")return;
+    admUsers.forEach(u=>u.unread=0); r.threads.forEach(t=>{const u=admUsers.find(x=>x.username===t.user);if(u)u.unread=t.unread;}); admBadges();
+    $("#admBody").innerHTML=r.threads.length?r.threads.map(t=>'<button class="card urow trow" data-act="admOpenChat" data-u="'+esc(t.user)+'"><div class="l"><b>'+esc(t.user)+'</b><span>'+(t.from==="ADMIN"?"သင်: ":"")+esc(t.last)+'</span></div><div style="text-align:right"><small class="muted">'+esc((t.t||"").slice(5))+'</small>'+(t.unread?'<b class="badge">'+t.unread+'</b>':"")+'</div></button>').join(""):'<div class="chat-empty muted">Chat မရှိသေးပါ</div>';
+  }).catch(()=>{});
+  load(); admT=setInterval(()=>{if(!document.hidden)load();},15000);
+}
+function admOpenChat(user){
+  admUser=user; const u=admUsers.find(x=>x.username===user);
+  $("#admChatName").textContent=user; $("#admChatMail").textContent=u?u.email:"";
+  const b=$("#admChatBody"); b.dataset.sig=""; b.innerHTML='<div class="chat-empty muted">...</div>';
+  $("#admChat").classList.remove("hidden"); admPoll(true);
+  clearInterval(admT); admT=setInterval(()=>{if(!document.hidden)admPoll();},8000);
+}
+function admPoll(force){
+  if(!admUser)return;
+  acall("adminGetChat",admUser).then(r=>{ if(r&&r.ok&&!$("#admChat").classList.contains("hidden"))paintChat($("#admChatBody"),r.msgs,"ADMIN",force); }).catch(()=>{});
+}
+function admChatBack(){admUser=null;$("#admChat").classList.add("hidden");admLoad();}
+function admSend(){
+  const i=$("#admIn"),t=i.value.trim(); if(!t||!admUser)return;
+  const b=$('[data-act="admSend"]'); b.disabled=true;
+  acall("adminReply",admUser,t).then(r=>{b.disabled=false; if(r&&r.ok){i.value="";i.style.height="";paintChat($("#admChatBody"),r.msgs,"ADMIN",true);} else toast((r&&r.msg)||"မပို့နိုင်ပါ","err");}).catch(()=>{b.disabled=false;});
 }
 function saveRates(){
   call("updateProfile",token,$("#setDaily").value,$("#setOt").value,$("#setHalf").value,$("#setGoal").value||0,me.period,$("#setOffPay").value||0).then(p=>{
@@ -1405,6 +1612,11 @@ const ACTIONS={
   rangeColor:a=>{store.set(RANGE_KEY,a.dataset.c);applyRange();},
   saveRates:()=>saveRates(), saveEmail:()=>saveEmail(), changePass:()=>changePass(),
   logout:()=>logout(),
+  openSupport:()=>openSupport(), chatBack:()=>closeSupport(), chatSend:()=>sendChat(),
+  openAdmin:()=>openAdmin(), adminBack:()=>closeAdmin(), adminLogin:a=>adminLogin(a),
+  adminOut:()=>{const t=admTok; if(t)try{google.script.run.withFailureHandler(()=>{}).adminLogout(t);}catch(e){} admLocalOut();},
+  admRefresh:()=>admLoad(), admTab:a=>{admTab=a.dataset.t;admLoad();},
+  admSet:a=>admSet(a), admOpenChat:a=>admOpenChat(a.dataset.u), admChatBack:()=>admChatBack(), admSend:()=>admSend(),
   askMailSave:a=>saveAskMail(a),
   dlgYes:()=>{const r=dlgResolve;dlgResolve=null;closeSheet();if(r)r(true);},
   dlgNo:()=>closeSheet(),
@@ -1422,6 +1634,8 @@ document.addEventListener("keydown",e=>{
     const id=e.target&&e.target.id;
     if(["username","password","password2","regEmail","regDaily","regOt","regCode"].indexOf(id)>=0)submitAuth();
     if(id==="askMail"){const b=$('[data-act="askMailSave"]');if(b)b.click();}
+    if(id==="admPass"){const b=$('[data-act="adminLogin"]');if(b)b.click();}
+    if((id==="chatIn"||id==="admIn")&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(id==="chatIn")sendChat();else admSend();}
   }
 });
 $("#addDate").addEventListener("change",updateDup);
@@ -1450,7 +1664,9 @@ $$("input[type=password]").forEach(i=>{
 applyTheme(store.get(THEME_KEY)||"auto");
 applyRange();
 if(window.matchMedia){try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if((store.get(THEME_KEY)||"auto")==="auto")applyTheme("auto");});}catch(e){}}
+document.addEventListener("input",e=>{const t=e.target; if(t&&(t.id==="chatIn"||t.id==="admIn")){t.style.height="auto";t.style.height=Math.min(110,t.scrollHeight)+"px";}});
 tryResume();
+if(location.hash==="#admin")openAdmin();
 </script>
 </body>
 </html>
