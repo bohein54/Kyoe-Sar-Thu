@@ -38,7 +38,7 @@ function askApiUrl(){
       return function(){
         var args = Array.prototype.slice.call(arguments);
         var fail_ = function(msg){ if (fail) fail({ message: msg }); else console.error(msg); };
-        if (!API_URL && !askApiUrl()) { fail_("Web App URL မထည့်ရသေးပါ"); return; }
+        if (!API_URL && !askApiUrl()) { fail_("Web App URL မထည့်ရသေးပါ "); return; }
         fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },   // preflight မဖြစ်အောင်
@@ -46,7 +46,7 @@ function askApiUrl(){
         })
         .then(function(r){ return r.text(); })
         .then(function(t){
-          var j; try { j = JSON.parse(t); } catch (e) { fail_("Server မှားနေပါသည် "); return; }
+          var j; try { j = JSON.parse(t); } catch (e) { fail_("Server က မှန်တဲ့အဖြေ မပြန်ပါ"); return; }
           if (j && j.ok) { if (ok) ok(j.result); } else fail_((j && j.error) || "Server error");
         }, function(){
           fail_("Server ကို မချိတ်နိုင်ပါ");
@@ -365,7 +365,6 @@ details.fold .accbody{padding:0 16px 16px}
     <label class="chk"><input id="rememberMe" type="checkbox" checked> Login မှတ်ထားမယ် (၃၀ ရက်)</label>
     <button id="authBtn" class="btn primary block" data-act="auth" style="margin-top:14px">LOGIN</button>
     <p class="swap"><a id="authToggle" class="link" data-act="authToggle">အကောင့်အသစ်ဖွင့်မယ်</a></p>
-    <p class="swap" style="margin-top:8px"><a class="link sm" data-act="openAdmin" style="opacity:.7">🔐 Admin</a></p>
     <p class="foot">DEVELOPER BY BO HEIN</p>
   </div>
 </div>
@@ -375,6 +374,7 @@ details.fold .accbody{padding:0 16px 16px}
   <header class="top"><div class="wrap row">
     <img class="logo" src="https://i.postimg.cc/L473n1hp/Logo.png" alt="">
     <div class="ttl"><b>KYOE SAR THU</b><small id="who"></small></div>
+    <button class="icon-btn" id="btnSupport" data-act="openSupport" aria-label="Customer Support" style="position:relative;margin-right:8px;font-size:19px">💬<b id="supBadge" class="badge hidden" style="position:absolute;top:-6px;right:-6px;margin:0">0</b></button>
     <button class="icon-btn" id="btnRefresh" data-act="refresh" aria-label="refresh"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></button>
   </div></header>
 
@@ -481,8 +481,6 @@ details.fold .accbody{padding:0 16px 16px}
         <input id="newPass" type="password" class="field" placeholder="Password အသစ်" autocomplete="new-password" style="margin-top:10px">
         <button class="btn ghost block" data-act="changePass" style="margin-top:12px">Password ပြောင်းမယ်</button>
       </div></details>
-
-      <button class="card supportcard" data-act="openSupport"><span style="font-size:26px">💬</span><div><span>Customer Support</span><small class="muted">Admin ကို စာပို့ ဆက်သွယ်ရန်</small></div><b id="supBadge" class="badge hidden">0</b><i style="font-style:normal;opacity:.5;font-size:22px">›</i></button>
 
       <button class="btn danger block" data-act="logout">Logout</button>
       <p class="foot">DEVELOPER BY BO HEIN</p>
@@ -743,7 +741,7 @@ function toggleAuth(){
   resetCode(); $("#authBtn").textContent=authLabel();
   $("#authToggle").textContent=reg?"Login ပြန်ဝင်မယ်":"အကောင့်အသစ်ဖွင့်မယ်";
 }
-const authLabel=()=>authMode==="login"?"LOGIN":(state.codeSent?"REGISTER":"Email ကုတ်ပို့မယ်");
+const authLabel=()=>authMode==="login"?"LOGIN":(state.codeSent?"REGISTER":"Email ကုတ်တောင်းမည်");
 let resendT=null;
 function resetCode(){
   state.codeSent=null; clearInterval(resendT); const b=$("#codeBox"); if(b)b.classList.add("hidden"); const c=$("#regCode"); if(c)c.value="";
@@ -761,6 +759,15 @@ function resendCode(){
 function submitAuth(){
   const user=$("#username").value.trim(), pass=$("#password").value, btn=$("#authBtn");
   if(!user||!pass){toast("Username နဲ့ Password ထည့်ပါ","err");return;}
+  if(authMode==="login"&&user.toLowerCase()==="admin"){
+    btn.disabled=true; btn.textContent="...";
+    call("adminLogin",pass).then(r=>{
+      btn.disabled=false; btn.textContent=authLabel();
+      if(!r||!r.ok){toast((r&&r.msg)||"မဝင်နိုင်ပါ","err");return;}
+      admTok=r.token; store.set(ADM_KEY,admTok); $("#password").value=""; $("#username").value=""; openAdmin();
+    }).catch(()=>{btn.disabled=false;btn.textContent=authLabel();});
+    return;
+  }
   let p;
   if(authMode==="register"){
     const email=$("#regEmail").value.trim();
@@ -1666,7 +1673,6 @@ applyRange();
 if(window.matchMedia){try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if((store.get(THEME_KEY)||"auto")==="auto")applyTheme("auto");});}catch(e){}}
 document.addEventListener("input",e=>{const t=e.target; if(t&&(t.id==="chatIn"||t.id==="admIn")){t.style.height="auto";t.style.height=Math.min(110,t.scrollHeight)+"px";}});
 tryResume();
-if(location.hash==="#admin")openAdmin();
 </script>
 </body>
 </html>
