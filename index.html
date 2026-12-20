@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="my" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<title>KYOE SAR THU</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="https://i.postimg.cc/L473n1hp/Logo.png">
+<meta name="theme-color" content="#071026">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KYOE SAR THU">
+<link rel="apple-touch-icon" sizes="180x180" href="https://raw.githubusercontent.com/jjboyk/kyoe-sar-thu-assets/main/Logo-180.png">
+<link rel="icon" sizes="192x192" href="https://raw.githubusercontent.com/jjboyk/kyoe-sar-thu-assets/main/Logo-192.png">
+<link rel="manifest" href="?page=manifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// ===== Backend ရွေးချယ်မှု =====
+// GitHub Pages မှာ run တဲ့အခါ google.script.run မရှိလို့ fetch နဲ့ Apps Script Web App ကို ခေါ်တယ်
+let API_URL = "https://script.google.com/macros/s/AKfycbwVxvTYd1KKUEaMLlWfMXoqBbJlEIlmlwl0DxnJGuwuTnT48_jQoBVZ28Qpx-BI4yUfpA/exec";   // ဒီမှာ URL ထည့်လည်းရ၊ မထည့်ရင် ပထမဆုံးဖွင့်တဲ့အခါ app က မေးပြီး မှတ်ထားမယ်
+try { if (API_URL.indexOf("PASTE_") === 0) API_URL = localStorage.getItem("kst_api") || ""; } catch (e) { API_URL = ""; }
+function askApiUrl(){
+  var u = window.prompt("Apps Script Web App URL (https://script.google.com/macros/s/.../exec) ကို ထည့်ပါ");
+  u = (u || "").trim();
+  if (/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(u)) { API_URL = u; try { localStorage.setItem("kst_api", u); } catch (e) {} return true; }
+  return false;
+}
+(function(){
+  if (window.google && window.google.script && window.google.script.run) return;
+  function chain(ok, fail){
+    return new Proxy({}, { get: function(_, prop){
+      if (prop === "withSuccessHandler") return function(f){ return chain(f, fail); };
+      if (prop === "withFailureHandler") return function(f){ return chain(ok, f); };
+      return function(){
+        var args = Array.prototype.slice.call(arguments);
+        var fail_ = function(msg){ if (fail) fail({ message: msg }); else console.error(msg); };
+        if (!API_URL && !askApiUrl()) { fail_("Web App URL မထည့်ရသေးပါ"); return; }
+        fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },   // preflight မဖြစ်အောင်
+          body: JSON.stringify({ fn: prop, args: args })
+        })
+        .then(function(r){ return r.text(); })
+        .then(function(t){
+          var j; try { j = JSON.parse(t); } catch (e) { fail_("Server က မှန်တဲ့အဖြေ မပြန်ပါ"); return; }
+          if (j && j.ok) { if (ok) ok(j.result); } else fail_((j && j.error) || "Server error");
+        }, function(){
+          fail_("Server ကို မချိတ်နိုင်ပါ ");
+        });
+      };
+    }});
+  }
+  window.google = window.google || {};
+  window.google.script = { run: chain(null, null) };
+})();
+</script>
+<script>
+  // theme ကို စာမျက်နှာမပေါ်ခင် အရင်သတ်မှတ် (အလင်း/အမှောင် မလက်ဆောင့်အောင်)
+  try { document.documentElement.setAttribute("data-theme", localStorage.getItem("kst_theme") || "auto"); } catch (e) {}
+</script>
+<style>
+:root{
+  --bg1:#071026;--bg2:#0f1d44;--glow1:rgba(46,196,182,.20);--glow2:rgba(56,189,248,.15);
+  --card:rgba(255,255,255,.058);--card-2:rgba(255,255,255,.095);--line:rgba(255,255,255,.12);
+  --text:#eef2ff;--muted:#a3afcf;--faint:#7280a6;
+  --accent:#2ec4b6;--accent2:#38bdf8;--on-accent:#032229;
+  --gold:#fbbf24;--ok:#10b981;--danger:#fb7185;--half:#60a5fa;
+  --field:rgba(6,12,32,.55);--nav:rgba(9,17,42,.86);--sheet:#101b3d;
+  --shadow:0 12px 32px rgba(0,0,0,.32);--r:20px;
+}
+:root[data-theme=light]{
+  --bg1:#eef3fb;--bg2:#dde8f7;--glow1:rgba(13,148,136,.15);--glow2:rgba(14,165,233,.13);
+  --card:rgba(255,255,255,.92);--card-2:#ffffff;--line:rgba(15,27,58,.11);
+  --text:#0f1b3a;--muted:#4f5f88;--faint:#8190b3;
+  --accent:#0d9488;--accent2:#0284c7;--on-accent:#ffffff;
+  --gold:#b45309;--ok:#059669;--danger:#e11d48;--half:#2563eb;
+  --field:rgba(15,27,58,.05);--nav:rgba(255,255,255,.92);--sheet:#ffffff;
+  --shadow:0 10px 26px rgba(31,50,100,.13);
+}
+@media (prefers-color-scheme: light){
+  :root[data-theme=auto]{
+    --bg1:#eef3fb;--bg2:#dde8f7;--glow1:rgba(13,148,136,.15);--glow2:rgba(14,165,233,.13);
+    --card:rgba(255,255,255,.92);--card-2:#ffffff;--line:rgba(15,27,58,.11);
+    --text:#0f1b3a;--muted:#4f5f88;--faint:#8190b3;
+    --accent:#0d9488;--accent2:#0284c7;--on-accent:#ffffff;
+    --gold:#b45309;--ok:#059669;--danger:#e11d48;--half:#2563eb;
+    --field:rgba(15,27,58,.05);--nav:rgba(255,255,255,.92);--sheet:#ffffff;
+    --shadow:0 10px 26px rgba(31,50,100,.13);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:dark light}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;color:var(--text);
+  font:15px/1.55 "Inter","Noto Sans Myanmar",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:
+    radial-gradient(900px 520px at 8% -8%,var(--glow1),transparent 62%),
+    radial-gradient(760px 480px at 108% 4%,var(--glow2),transparent 58%),
+    linear-gradient(165deg,var(--bg1),var(--bg2));
+  background-attachment:fixed;-webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+h1,h2,h3,p{margin:0}
+.hidden{display:none!important}
+.msel{display:flex;gap:8px;flex:1;min-width:0}.msel .sel{min-width:0;flex:1}.msel #yearSel{flex:0 0 94px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.muted{color:var(--muted)}.sm{font-size:12.5px}
+.num{font-variant-numeric:tabular-nums}
+.gold{color:var(--gold)}.okc{color:var(--ok)}.dng{color:var(--danger)}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top);
+  background:linear-gradient(180deg,var(--bg1),transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.top .row{display:flex;align-items:center;gap:12px;height:62px}
+.logo{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);box-shadow:0 0 18px rgba(46,196,182,.45)}
+.ttl{flex:1;line-height:1.15}.ttl b{display:block;letter-spacing:.14em;font-size:13px}.ttl small{color:var(--muted);font-size:12px}
+.icon-btn{width:42px;height:42px;border-radius:13px;display:inline-grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--text);transition:transform .15s}
+.icon-btn:active{transform:scale(.93)}.icon-btn[disabled]{opacity:.35;pointer-events:none}
+.icon-btn svg,.tab svg,.btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- layout ---------- */
+main.wrap{padding-top:6px;padding-bottom:140px}
+.btn,.field,.card{scroll-margin-bottom:120px}
+.view{display:none}
+.view.active{display:block;animation:rise .38s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.stack>*+*{margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.h{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+.rowb{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sh-t{font-size:18px;font-weight:800;margin-bottom:6px}
+
+/* ---------- tab bar ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding-bottom:env(safe-area-inset-bottom);
+  background:var(--nav);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.tabs{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:6px 6px 8px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--faint);font-size:11px;font-weight:600;transition:color .2s}
+.tab.active{color:var(--accent)}
+.tab.fab i{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;margin-top:-26px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);box-shadow:0 10px 24px rgba(46,196,182,.4);border:4px solid var(--bg1);transition:transform .2s}
+.tab.fab:active i{transform:scale(.92)}
+.tab.fab.active{color:var(--accent)}
+.tab.fab svg{width:26px;height:26px;stroke-width:2.6}
+
+/* ---------- form ---------- */
+.lbl{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:14px 0 6px}
+.field{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--field);outline:none;font-size:16px;transition:border-color .2s,box-shadow .2s}
+.pwwrap{position:relative}.pwwrap .field{padding-right:50px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:12px;font-size:18px;line-height:1;opacity:.6}.eye.on{opacity:1}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(46,196,182,.25)}
+select.field{appearance:auto}
+.rowg{display:flex;gap:8px;align-items:center}.rowg .field{flex:1;min-width:0}
+.mini{padding:10px 12px;border-radius:12px;background:var(--card-2);border:1px solid var(--line);font-size:13px;font-weight:600;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;border-radius:14px;font-weight:700;font-size:15px;transition:transform .15s,opacity .15s}
+.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.55;pointer-events:none}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);box-shadow:0 8px 20px rgba(46,196,182,.28)}
+.btn.ghost{background:var(--card-2);border:1px solid var(--line)}
+.btn.danger{background:rgba(251,113,133,.13);color:var(--danger);border:1px solid rgba(251,113,133,.4)}
+.btn.block{display:flex;width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.hint{font-size:13px;margin-top:8px}.hint.err{color:var(--danger)}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{padding:11px 2px;border-radius:14px;border:1px solid var(--line);background:var(--field);text-align:center;line-height:1.25;transition:all .15s}
+.opt b{display:block;font-size:14.5px}.opt small{color:var(--muted);font-size:11px}
+.opt:active{transform:scale(.95)}
+.opt.on{border-color:var(--accent);background:rgba(46,196,182,.16);box-shadow:inset 0 0 0 1px var(--accent)}
+.opt.half.on{border-color:var(--half);background:rgba(96,165,250,.16);box-shadow:inset 0 0 0 1px var(--half)}
+.opt.off.on{border-color:var(--danger);background:rgba(251,113,133,.14);box-shadow:inset 0 0 0 1px var(--danger)}
+.preview{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.pv{background:var(--field);border-radius:14px;padding:10px;text-align:center}
+.pv small{display:block;color:var(--muted);font-size:11px}.pv b{font-size:17px;font-variant-numeric:tabular-nums}
+.acc{display:flex;width:100%;align-items:center;justify-content:space-between;font-weight:700;text-align:left}
+.acc i{transition:transform .25s;font-style:normal;color:var(--muted)}.acc.open i{transform:rotate(180deg)}
+.photo-act{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.wd{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wd button{padding:9px 0;border-radius:11px;border:1px solid var(--line);background:var(--field);font-size:12px;font-weight:700;color:var(--muted)}
+.wd button.on{background:rgba(251,113,133,.14);border-color:var(--danger);color:var(--danger)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--field);border-radius:14px;padding:4px;gap:4px}
+.seg button{padding:10px;border-radius:11px;font-weight:600;color:var(--muted);font-size:14px}
+.seg.s4{grid-template-columns:repeat(4,1fr)}.seg.s4 button{font-size:13px;padding:10px 2px;white-space:nowrap}.seg.s2{grid-template-columns:repeat(2,1fr)}
+.seg button.on{background:var(--card-2);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.chk{display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--muted);margin:14px 0 4px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+
+/* ---------- home ---------- */
+.hello{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 2px 14px;gap:10px}
+.hello small{color:var(--muted);font-size:13px}.hello h1{font-size:24px;font-weight:800;line-height:1.2}
+.hello .dt{font-size:12.5px;color:var(--muted);text-align:right}
+.hero{background:linear-gradient(135deg,rgba(46,196,182,.24),rgba(56,189,248,.12)),var(--card);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),transparent 70%)}
+.hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.big{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--card-2);border:1px solid var(--line);font-size:12.5px;color:var(--muted);font-weight:600}
+.ringwrap{position:relative;width:84px;height:84px;flex:none}
+.ring{width:84px;height:84px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}.ring .bg{stroke:var(--line)}
+.ring .fg{stroke:url(#rg);stroke-linecap:round;transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)}
+.ringtxt{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:16px}
+.goalnote{margin-top:12px;font-size:12.5px;color:var(--muted)}
+.goalnote a,.link{color:var(--accent);font-weight:700;cursor:pointer}
+.today .st{display:flex;align-items:center;gap:12px}
+.today .st .em{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:var(--field)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.qbtn{padding:11px 0;border-radius:13px;background:var(--field);border:1px solid var(--line);font-weight:700;font-size:13.5px;line-height:1.2;transition:all .15s}
+.qbtn small{display:block;font-weight:500;color:var(--muted);font-size:10.5px}
+.qbtn:active{transform:scale(.94);background:rgba(46,196,182,.18);border-color:var(--accent)}
+.qbtn.off:active{background:rgba(251,113,133,.16);border-color:var(--danger)}
+.bars{display:flex;gap:5px;height:118px;align-items:stretch}
+.bars .bar{max-width:44px}
+.bars:has(.bar:only-child){justify-content:center}
+.bar{flex:1;display:flex;flex-direction:column;min-width:0}
+.bar .col{flex:1;display:flex;align-items:flex-end}
+.bar i{display:block;width:100%;height:0;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--accent2),var(--accent));transition:height .8s cubic-bezier(.2,.8,.2,1)}
+.bar.ot i{background:linear-gradient(180deg,#fde68a,var(--gold))}
+.bar.half i{background:linear-gradient(180deg,#bfdbfe,var(--half))}
+.bar.off i{background:var(--line)}
+.bar.sel i{outline:2px solid var(--text);outline-offset:1px}
+.bar span{font-size:10px;color:var(--faint);text-align:center;margin-top:5px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:11.5px;color:var(--muted)}
+.legend b{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 10px;text-align:center}
+.stat small{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
+.stat b{font-size:15px;font-variant-numeric:tabular-nums}
+
+/* ---------- list ---------- */
+.sel{max-width:230px}
+.acts{display:flex;gap:8px}
+details.fold{padding:0}details.fold>summary{list-style:none;cursor:pointer;padding:16px;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:space-between}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"›";font-size:24px;line-height:1;transition:transform .2s;opacity:.6}
+details.fold[open]>summary::after{transform:rotate(90deg)}
+details.fold .accbody{padding:0 16px 16px}
+.list-tools{display:flex;gap:8px}.list-tools .icon-btn{flex:1;width:auto;grid-auto-flow:column;gap:6px;font-size:13px;font-weight:700}
+.sum .range{font-weight:800;font-size:clamp(12px,4.1vw,17px);white-space:nowrap;letter-spacing:0;text-align:center;color:var(--range,var(--text));text-shadow:0 0 14px color-mix(in srgb,var(--range,transparent) 35%,transparent)}
+.swatches{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}.sw{width:38px;height:38px;border-radius:50%;border:3px solid transparent;outline:1px solid var(--line)}.sw.on{border-color:var(--text)}
+.sum .ctr{flex:1;text-align:center}
+.sumgrid{display:grid;grid-template-columns:1fr 1fr;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.sumgrid small{display:block;font-size:11.5px;color:var(--muted)}
+.sumgrid b{font-size:20px;font-variant-numeric:tabular-nums}.sumgrid .r{text-align:right}
+.lock{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35);font-size:13.5px;font-weight:600}
+.lock.open{background:rgba(16,185,129,.10);border-color:rgba(16,185,129,.35)}
+.days>*+*{margin-top:9px}
+.day{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px 12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);position:relative;overflow:hidden;transition:transform .15s,background .15s}
+.day:active{transform:scale(.985)}
+.day::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+.day.offwork::before{background:var(--gold)}.day.offwork .dp{color:var(--gold)}
+.day.ot::before{background:var(--gold)}.day.half::before{background:var(--half)}.day.off::before{background:var(--danger)}
+.dd{min-width:44px;text-align:center;line-height:1.1}.dd b{display:block;font-size:23px;font-weight:800}
+.dd span{font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.08em}.dd.sun span{color:var(--danger)}
+.dm{flex:1;min-width:0}.dm .t1{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dm .t2{font-size:12.5px;color:var(--muted)}
+.dp{font-weight:800;font-variant-numeric:tabular-nums;font-size:15px}
+.day.ot .dp{color:var(--gold)}.day.off .dp{color:var(--danger);font-size:12px;letter-spacing:.08em}
+.day.off{opacity:.88}
+.empty{text-align:center;padding:34px 10px;color:var(--muted)}.empty .em{font-size:44px;margin-bottom:6px}
+.sk{border-radius:14px;background:linear-gradient(90deg,var(--card) 25%,var(--card-2) 50%,var(--card) 75%);background-size:200% 100%;animation:sh 1.3s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* ---------- report ---------- */
+.ybars{display:flex;gap:6px;height:150px}
+.cap{margin-top:12px;text-align:center;font-weight:700;font-size:14px;min-height:22px}
+.mrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:left}
+.mrow+.mrow{margin-top:8px}
+.mrow .nm{flex:1}.mrow .nm b{display:block}.mrow .nm small{color:var(--muted)}
+.mrow .pay{font-weight:800;font-variant-numeric:tabular-nums}
+.prow{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.prow:first-of-type{border-top:0}
+
+/* ---------- settings ---------- */
+.prof{display:flex;gap:14px;align-items:center}
+.avatar{background-size:cover;background-position:center;flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--on-accent);background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.foot{text-align:center;font-size:11px;letter-spacing:.2em;color:var(--faint);margin:26px 0 6px}
+
+/* ---------- auth / splash ---------- */
+.center{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px}
+.auth{width:100%;max-width:380px}
+.big-logo{width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid var(--accent);box-shadow:0 0 34px rgba(46,196,182,.55);display:block;margin:0 auto 16px}
+.auth h2{text-align:center;font-size:21px;letter-spacing:.18em;color:var(--accent);font-weight:800}
+.auth .sub{text-align:center;color:var(--muted);font-size:13px;margin:4px 0 12px}
+.auth .field{margin-top:10px}
+.auth .swap{text-align:center;margin-top:16px;font-size:14px}
+
+/* ---------- toast / sheet ---------- */
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:95;
+  max-width:min(92vw,430px);display:flex;gap:14px;align-items:center;padding:12px 16px;border-radius:15px;background:#0f9f77;color:#fff;font-weight:600;font-size:14px;box-shadow:0 14px 34px rgba(0,0,0,.38);transition:opacity .28s,transform .28s}
+#toast.err{background:#e11d48}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{color:#fff;background:rgba(255,255,255,.22);padding:6px 11px;border-radius:9px;font-weight:700;white-space:nowrap}
+.overlay{position:fixed;inset:0;z-index:90;background:rgba(3,8,24,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.overlay.open{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow:auto;background:var(--sheet);border:1px solid var(--line);
+  border-radius:26px 26px 0 0;padding:14px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .34s cubic-bezier(.2,.9,.2,1)}
+.overlay.open .sheet{transform:none}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+.sheet textarea.field{min-height:110px;resize:vertical}
+@media (min-width:700px){.overlay{align-items:center}.sheet{border-radius:26px}}
+.page{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:var(--bg1);padding-top:env(safe-area-inset-top)}
+.phead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.phead>div{flex:1;min-width:0}.phead b{display:block;font-size:16px}.phead small{font-size:12px;color:var(--muted)}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.bub{max-width:82%;padding:9px 12px;border-radius:16px;font-size:15px;line-height:1.5;word-break:break-word}
+.bub small{display:block;font-size:10.5px;opacity:.65;margin-top:3px;text-align:right}
+.bub.me{align-self:flex-end;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);border-bottom-right-radius:5px}
+.bub.them{align-self:flex-start;background:var(--card-2);border:1px solid var(--line);border-bottom-left-radius:5px}
+.bub.pend{opacity:.7}
+.dsep{align-self:center;font-size:11px;color:var(--faint);margin:6px 0}
+.chat-empty{text-align:center;margin:auto;padding:20px;font-size:14px}
+.composer{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg1)}
+.composer textarea{flex:1;resize:none;max-height:110px;min-height:46px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--field);outline:none;font-size:16px;font-family:inherit;color:var(--text)}
+.composer .btn{padding:13px 18px}
+.admbody{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.urow{padding:14px}.urow .top2{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.urow b{font-size:16px;word-break:break-all}.urow .em2{font-size:13px;color:var(--muted);word-break:break-all}
+.st{font-size:11px;font-weight:800;letter-spacing:.06em;padding:3px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.st.PENDING{color:var(--gold)}.st.APPROVED{color:var(--ok)}.st.BLOCKED{color:var(--danger)}
+.urow .acts{display:flex;gap:8px;margin-top:10px}.urow .acts .btn{padding:10px 12px;font-size:14px;flex:1}
+.arow{display:flex;gap:10px;align-items:flex-start;padding:10px 12px}.arow .ic{font-size:18px}.arow small{color:var(--muted);font-size:12px}
+.arow b{font-size:14px;word-break:break-all}
+.badge{min-width:20px;height:20px;border-radius:10px;background:var(--danger);color:#fff;font-size:11px;font-weight:800;display:inline-grid;place-items:center;padding:0 6px;margin-left:6px}
+.supportcard{display:flex;align-items:center;gap:10px;width:100%;text-align:left;color:var(--text)}
+.supportcard span{font-weight:800;font-size:16px}.supportcard small{display:block;font-size:12.5px;margin-top:2px}
+.supportcard>div{flex:1}
+.trow{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;color:var(--text)}
+.trow .l{min-width:0;flex:1}.trow .l span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--muted);margin-top:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ splash ============ -->
+<div id="splash" class="center">
+  <img class="big-logo" src="https://i.postimg.cc/L473n1hp/Logo.png" alt="logo">
+  <p class="muted sm" style="letter-spacing:.2em">ခဏစောင့်ပါ...</p>
+</div>
+
+<!-- ============ login / register ============ -->
+<div id="auth" class="center hidden">
+  <div class="auth card" style="padding:26px 22px">
+    <img class="big-logo" src="https://i.postimg.cc/L473n1hp/Logo.png" alt="logo">
+    <h2 id="authTitle">WELCOME</h2>
+    <p class="sub" id="authSub">Login to continue</p>
+    <input id="username" class="field" placeholder="Username သို့မဟုတ် Email" autocomplete="username" autocapitalize="none">
+    <input id="password" type="password" class="field" placeholder="Password" autocomplete="current-password">
+    <div id="regFields" class="hidden">
+      <input id="password2" type="password" class="field" placeholder="Password ထပ်ရိုက်ပါ" autocomplete="new-password">
+      <input id="regEmail" type="email" class="field" placeholder="Email (အတည်ပြုကုတ် ပို့ပေးမယ်)" autocomplete="email">
+      <div id="codeBox" class="hidden">
+        <input id="regCode" class="field" inputmode="numeric" maxlength="6" placeholder="အတည်ပြုကုတ် ၆ လုံး" autocomplete="one-time-code" style="letter-spacing:.3em;text-align:center;font-weight:800">
+        <p class="hint muted" style="margin-top:6px">Email ထဲက ကုတ်ကို ထည့်ပါ (၁၀ မိနစ်အတွင်း)။ မတွေ့ရင် Spam/Junk ကြည့်ပါ။ <a class="link" id="resendCode" data-act="resendCode">ကုတ်ပြန်ပို့မယ်</a></p>
+      </div>
+      <label class="lbl">နေ့စားလုပ်ခ (฿)</label>
+      <input id="regDaily" type="number" inputmode="decimal" class="field" value="400" style="margin-top:0">
+      <label class="lbl">OT တစ်နာရီ (฿)</label>
+      <input id="regOt" type="number" inputmode="decimal" class="field" value="50" style="margin-top:0">
+    </div>
+    <label class="chk"><input id="rememberMe" type="checkbox" checked> Login မှတ်ထားမယ် (၃၀ ရက်)</label>
+    <button id="authBtn" class="btn primary block" data-act="auth" style="margin-top:14px">LOGIN</button>
+    <p class="swap"><a id="authToggle" class="link" data-act="authToggle">အကောင့်အသစ်ဖွင့်မယ်</a></p>
+    <p class="foot">DEVELOPER BY BO HEIN</p>
+  </div>
+</div>
+
+<!-- ============ app ============ -->
+<div id="app" class="hidden">
+  <header class="top"><div class="wrap row">
+    <img class="logo" src="https://i.postimg.cc/L473n1hp/Logo.png" alt="">
+    <div class="ttl"><b>KYOE SAR THU</b><small id="who"></small></div>
+    <button class="icon-btn" id="btnSupport" data-act="openSupport" aria-label="Customer Support" style="position:relative;margin-right:8px;font-size:19px">💬<b id="supBadge" class="badge hidden" style="position:absolute;top:-6px;right:-6px;margin:0">0</b></button>
+    <button class="icon-btn" id="btnRefresh" data-act="refresh" aria-label="refresh"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></button>
+  </div></header>
+
+  <main class="wrap">
+    <!-- HOME -->
+    <section class="view active" id="v-home"><div id="homeBody"></div></section>
+
+    <!-- ADD -->
+    <section class="view" id="v-add"><div class="stack">
+      <div class="card">
+        <h3 class="h">မှတ်တမ်းအသစ်</h3>
+        <label class="lbl" style="margin-top:0">ရက်စွဲ</label>
+        <div class="rowg">
+          <input type="date" id="addDate" class="field">
+          <button class="mini" data-act="dateToday">ဒီနေ့</button>
+          <button class="mini" data-act="dateYest">မနေ့က</button>
+        </div>
+        <div id="dupHint" class="hint err hidden">⚠️ ဒီရက်စွဲ မှတ်ပြီးသားပါ</div>
+        <label class="lbl">အလုပ်ဆင်းချိန်</label>
+        <div class="opts" id="chipsSingle"></div>
+        <div id="offBoxS" class="hidden"><label class="lbl">ပိတ်ရက်မှာ အလုပ်ဆင်းရင် ရမယ့်ငွေ (฿) — မဆင်းရင် 0</label><input type="number" id="offPayS" class="field" inputmode="decimal" min="0" value="0"></div>
+        <div class="preview" id="addPreview"></div>
+        <button class="btn primary block" id="btnAdd" data-act="addOne">သိမ်းမယ်</button>
+      </div>
+
+      <div class="card">
+        <button class="acc" id="bulkAcc" data-act="toggleBulk"><span>🗓️ ရက်များစွာ တစ်ပြိုင်တည်းထည့်မယ်</span><i>▾</i></button>
+        <div id="bulkBox" class="hidden">
+          <div class="grid2">
+            <div><label class="lbl">စတင်ရက်</label><input type="date" id="bulkStart" class="field"></div>
+            <div><label class="lbl">ပြီးဆုံးရက်</label><input type="date" id="bulkEnd" class="field"></div>
+          </div>
+          <label class="lbl">အလုပ်ဆင်းချိန် (အားလုံးအတွက်)</label>
+          <div class="opts" id="chipsBulk"></div>
+          <label class="lbl">ပိတ်ရက်/ကျော်မယ့် နေ့တွေ (ဥပမာ တနင်္ဂနွေ) ကို ရွေးပါ</label>
+          <div class="seg s2" id="bulkModeSeg"><button data-act="bmode" data-m="off">🌴 ပိတ်ရက်အဖြစ် မှတ်မယ်</button><button data-act="bmode" data-m="skip">⏭ မမှတ်ပဲ ကျော်မယ်</button></div>
+          <div class="wd" id="bulkWd" style="margin-top:8px"></div>
+          <div id="offBoxB" class="hidden"><label class="lbl">ပိတ်ရက်တွေမှာ အလုပ်ဆင်းရင် ရမယ့်ငွေ (฿) — မဆင်းရင် 0</label><input type="number" id="offPayB" class="field" inputmode="decimal" min="0" value="0"></div>
+          <p class="hint muted" id="bulkInfo"></p>
+          <button class="btn primary block" id="btnBulk" data-act="addBulk" style="margin-top:14px">ရက်များစွာ ထည့်မယ်</button>
+        </div>
+      </div>
+    </div></section>
+
+    <!-- LIST -->
+    <section class="view" id="v-list"><div class="stack">
+      <div class="rowb">
+        <div class="msel"><select id="monthSel" class="field sel"></select><select id="yearSel" class="field sel"></select></div>
+      </div>
+      <div class="list-tools">
+        <button class="icon-btn" data-act="pdf"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>PDF</button>
+        <button class="icon-btn" data-act="csv"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></svg>CSV (Excel)</button>
+        <button class="icon-btn" data-act="share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>
+      </div>
+      <div id="listBody"></div>
+    </div></section>
+
+    <!-- REPORT -->
+    <section class="view" id="v-report"><div id="reportBody"></div></section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="v-settings"><div class="stack">
+      <div class="card prof">
+        <button class="avatar" id="avatar" data-act="photoPick" aria-label="Profile ပုံ">?</button>
+        <div style="min-width:0"><div style="font-weight:800;font-size:18px" id="setName"></div><div class="muted sm" id="setMail" style="overflow:hidden;text-overflow:ellipsis"></div>
+          <div class="photo-act"><button class="mini" data-act="photoPick">📷 ပုံထည့်/ပြောင်း</button><button class="mini hidden" id="photoDel" data-act="photoDel">ပုံဖျက်</button></div></div>
+        <input type="file" id="photoIn" accept="image/*" class="hidden">
+      </div>
+
+      <div class="card">
+        <h3 class="h">အသွင်အပြင်</h3>
+        <div class="seg" id="themeSeg">
+          <button data-act="theme" data-t="auto">Auto</button>
+          <button data-act="theme" data-t="dark">🌙 Dark</button>
+          <button data-act="theme" data-t="light">☀️ Light</button>
+        </div>
+        <label class="lbl">မှတ်တမ်းထိပ်က ရက်စွဲစာလုံး အရောင်</label>
+        <div class="swatches" id="rangeSw"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="h">လုပ်ခတွက်မယ့် ကာလ</h3>
+        <div class="seg s4" id="periodSeg"><button data-act="period" data-p="14">၁၄ ရက်</button><button data-act="period" data-p="28">၂၈ ရက်</button><button data-act="period" data-p="30">၃၀ ရက်</button><button data-act="period" data-p="0">၁ လ</button></div>
+        <p class="hint muted">မှတ်တမ်း၊ ပင်မ၊ အစီရင်ခံစာ၊ PDF တို့မှာ ဒီကာလစီ စုပေါင်းပြပါမယ်။ ကာလပြည့်ရင် lock ချပါတယ် (၁ လ မှာတော့ lock မချပါ)။</p>
+      </div>
+
+      <details class="card fold"><summary>💰 လုပ်ခနှုန်း</summary><div class="accbody">
+        <label class="lbl" style="margin-top:0">နေ့စားလုပ်ခ (฿)</label><input id="setDaily" type="number" inputmode="decimal" class="field">
+        <label class="lbl">OT တစ်နာရီ (฿)</label><input id="setOt" type="number" inputmode="decimal" class="field">
+        <label class="lbl">နေ့တစ်ဝက်လုပ်ခ (฿)</label><input id="setHalf" type="number" inputmode="decimal" class="field">
+        <label class="lbl">ပိတ်ရက်မှာ အလုပ်ဆင်းရင် ရမယ့်ငွေ (฿) — မဆင်းရင် 0</label><input id="setOffPay" type="number" inputmode="decimal" class="field" placeholder="0">
+        <label class="lbl">လစဉ် ရည်မှန်းချက် (฿) — မထည့်လည်းရ</label><input id="setGoal" type="number" inputmode="decimal" class="field" placeholder="ဥပမာ 12000">
+        <p class="hint muted">* နှုန်းပြောင်းရင် နောက်ထပ်ထည့်မယ့် record တွေမှာပဲ သက်ရောက်မယ်။ ရှိပြီးသား record တွေ မပြောင်းပါဘူး။</p>
+        <button class="btn primary block" data-act="saveRates" style="margin-top:12px">သိမ်းမယ်</button>
+      </div></details>
+
+      <details class="card fold"><summary>✉️ Email</summary><div class="accbody">
+        <input id="setEmail" type="email" class="field" placeholder="name@example.com">
+        <button class="btn ghost block" data-act="saveEmail" style="margin-top:12px">Email သိမ်းမယ်</button>
+      </div></details>
+
+      <details class="card fold"><summary>🔒 Password ပြောင်းရန်</summary><div class="accbody">
+        <input id="oldPass" type="password" class="field" placeholder="Password အဟောင်း" autocomplete="current-password">
+        <input id="newPass" type="password" class="field" placeholder="Password အသစ်" autocomplete="new-password" style="margin-top:10px">
+        <button class="btn ghost block" data-act="changePass" style="margin-top:12px">Password ပြောင်းမယ်</button>
+      </div></details>
+
+      <button class="btn danger block" data-act="logout">Logout</button>
+      <p class="foot">DEVELOPER BY BO HEIN</p>
+    </div></section>
+  </main>
+
+  <nav class="tabbar"><div class="tabs">
+    <button class="tab active" data-go="home"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/></svg><span>ပင်မ</span></button>
+    <button class="tab" data-go="list"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>မှတ်တမ်း</span></button>
+    <button class="tab fab" data-go="add"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span>ထည့်ရန်</span></button>
+    <button class="tab" data-go="report"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>အစီရင်ခံ</span></button>
+    <button class="tab" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>ဆက်တင်</span></button>
+  </div></nav>
+</div>
+
+<!-- ============ support chat (user) ============ -->
+<div id="chat" class="page hidden">
+  <div class="phead"><button class="icon-btn" data-act="chatBack" aria-label="back">‹</button><div><b>💬 Customer Support</b><small>Admin နဲ့ စကားပြောရန်</small></div></div>
+  <div id="chatBody" class="msgs"></div>
+  <div class="composer"><textarea id="chatIn" rows="1" maxlength="600" placeholder="စာရိုက်ပါ..."></textarea><button class="btn primary" data-act="chatSend">ပို့</button></div>
+</div>
+
+<!-- ============ admin ============ -->
+<div id="admin" class="page hidden">
+  <div class="phead"><button class="icon-btn" data-act="adminBack" aria-label="back">‹</button><div><b>🔐 Admin</b><small id="admSub">ဝင်ရောက်ရန်</small></div>
+    <button class="icon-btn hidden" id="admRef" data-act="admRefresh" aria-label="refresh"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></button>
+    <button class="mini hidden" id="admOut" data-act="adminOut">Logout</button></div>
+  <div id="admLogin" class="admbody" style="justify-content:center">
+    <div class="card" style="padding:20px"><p class="muted sm" style="margin-bottom:10px">Admin password ထည့်ပါ</p>
+      <input id="admPass" type="password" class="field" placeholder="Admin password" autocomplete="off">
+      <button class="btn primary block" data-act="adminLogin" style="margin-top:12px">ဝင်မယ်</button></div>
+  </div>
+  <div id="admMain" class="hidden" style="display:none;flex:1;min-height:0;flex-direction:column">
+    <div style="padding:12px 14px 0"><div class="seg" id="admTabs"><button data-act="admTab" data-t="users">👥 အသုံးပြုသူ</button><button data-act="admTab" data-t="act">📜 မှတ်တမ်း</button><button data-act="admTab" data-t="chat">💬 Chat</button></div></div>
+    <div id="admBody" class="admbody"></div>
+  </div>
+</div>
+<div id="admChat" class="page hidden" style="z-index:75">
+  <div class="phead"><button class="icon-btn" data-act="admChatBack" aria-label="back">‹</button><div><b id="admChatName">—</b><small id="admChatMail"></small></div></div>
+  <div id="admChatBody" class="msgs"></div>
+  <div class="composer"><textarea id="admIn" rows="1" maxlength="600" placeholder="ပြန်စာရိုက်ပါ..."></textarea><button class="btn primary" data-act="admSend">ပို့</button></div>
+</div>
+
+<div id="toast"></div>
+<div id="overlay" class="overlay"><div id="sheet" class="sheet"></div></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   KYOE SAR THU — v3
+   ===================================================================== */
+const MONTHS=["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+const MONTHS_MM=["ဇန်နဝါရီ","ဖေဖော်ဝါရီ","မတ်","ဧပြီ","မေ","ဇွန်","ဇူလိုင်","ဩဂုတ်","စက်တင်ဘာ","အောက်တိုဘာ","နိုဝင်ဘာ","ဒီဇင်ဘာ"];
+const DAYS=["SUN","MON","TUE","WED","THU","FRI","SAT"];
+const DAYS_MM=["တနင်္ဂနွေ","တနင်္လာ","အင်္ဂါ","ဗုဒ္ဓဟူး","ကြာသပတေး","သောကြာ","စနေ"];
+const TOKEN_KEY="kst_token_v1", THEME_KEY="kst_theme";
+const OPTIONS=[
+  {v:"05:00 PM",t:"5 PM",s:"OT 0",ot:0},{v:"06:00 PM",t:"6 PM",s:"OT 1",ot:1},
+  {v:"07:00 PM",t:"7 PM",s:"OT 2",ot:2},{v:"08:00 PM",t:"8 PM",s:"OT 3",ot:3},
+  {v:"09:00 PM",t:"9 PM",s:"OT 4",ot:4},{v:"10:00 PM",t:"10 PM",s:"OT 5",ot:5},
+  {v:"12:00 PM",t:"နေ့တဝက်",s:"Half",kind:"half"},{v:"OFF DAY",t:"ပိတ်ရက်",s:"Off",kind:"off"}
+];
+
+let token=null, me=null, authMode="login";
+const state={
+  view:"home", month:MONTHS[new Date().getMonth()], monthPicked:false, page:0,
+  recs:{}, year:null, unlocked:new Set(), listErr:false, seen:{},
+  add:{end:"05:00 PM"}, bulk:{end:"05:00 PM",skip:new Set(),mode:"off"}, edit:null, yearSel:-1, yr:new Date().getFullYear(), years:[]
+};
+
+/* ---------- tiny helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const baht=n=>"฿"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=n=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2});
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());};
+const dateToStr=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parseDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||"");if(m)return new Date(+m[1],+m[2]-1,+m[3]);const d=new Date(s);return isNaN(d)?null:d;};
+const TIME_OK=t=>/^0?\d{1,2}:\d{2}\s*[AP]M$/i.test(String(t||"").trim());
+function inLabel(r){return TIME_OK(r.data[1])?fmtTime(r.data[1]):"8:00 AM";}
+function outLabel(r){
+  if(TIME_OK(r.out))return fmtTime(r.out);
+  if(r.status==="half")return "12:00 PM";
+  const o=OPTIONS.find(x=>!x.kind&&x.ot===r.ot)||OPTIONS[0]; return fmtTime(o.v);
+}
+const fmtTime=t=>{const m=/^0?(\d{1,2}:\d{2}\s*[AP]M)$/i.exec(String(t||"").trim());return m?m[1].toUpperCase():String(t||"");};
+const store={
+  get(k){try{return localStorage.getItem(k);}catch(e){return null;}},
+  set(k,v){try{localStorage.setItem(k,v);}catch(e){}},
+  del(k){try{localStorage.removeItem(k);}catch(e){}}
+};
+const vibrate=()=>{try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}};
+const validEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)&&e.length<=100;
+
+/* ---------- row → status (server ရဲ့ rowInfo_ နဲ့ တူတူ) ---------- */
+const BRAND="https://i.postimg.cc/L473n1hp/Logo.png";
+const psz=()=>{const p=me&&me.period;return p===0?100000:(p>0?p:14);};
+const perWord=()=>{const p=me&&me.period;return p===0?"၁ လ":((p>0?p:14)+" ရက်");};
+const extraOf=id=>{const e=$("#"+id);const n=e?parseFloat(e.value):0;return isFinite(n)&&n>0?n:0;};
+function rowInfo(r){
+  const payText=String(r[6]==null?"":r[6]), out=String(r[2]||"").toUpperCase(), otRaw=String(r[4]==null?"":r[4]).trim();
+  let pay=parseFloat(payText.replace(/[^\d.]/g,""))||0, ot=parseFloat(otRaw.replace(/[^\d.]/g,""))||0;
+  const offWork=out==="OFF DAY"&&pay>0&&payText.toUpperCase().indexOf("OFF")<0&&payText.indexOf("ပိတ်ရက်")<0;
+  const off=!offWork&&(payText.indexOf("ပိတ်ရက်")>=0||payText.toUpperCase().indexOf("OFF")>=0||out==="OFF DAY"||(pay===0&&ot===0));
+  const half=!off&&!offWork&&(out.indexOf("12:00 PM")>=0||otRaw==="000");
+  if(off){pay=0;ot=0;} if(half||offWork)ot=0;
+  return {status:off?"off":(offWork?"offwork":(half?"half":"full")),ot:ot,pay:pay};
+}
+function toRec(it){
+  const r=it.data, i=rowInfo(r);
+  return {data:r,rowIndex:it.rowIndex,sheetName:it.sheetName,date:String(r[0]||"").trim(),d:parseDate(r[0]),
+          out:String(r[2]||""),ot:i.ot,pay:i.pay,status:i.status,otPay:parseFloat(String(r[5]).replace(/[^\d.]/g,""))||0};
+}
+function stats(recs){
+  const s={n:recs.length,days:0,half:0,off:0,ot:0,pay:0,otPay:0,best:null};
+  recs.forEach(r=>{
+    if(r.status==="off")s.off++; else{s.days++; if(r.status==="half")s.half++; if(!s.best||r.pay>s.best.pay)s.best=r;}
+    s.ot+=r.ot; s.pay+=r.pay; s.otPay+=r.otPay;
+  });
+  return s;
+}
+function calcOpt(v,extra){
+  const o=OPTIONS.find(x=>x.v===v)||OPTIONS[0];
+  if(o.kind==="off")return {opt:o,inT:"—",ot:0,pay:extra>0?extra:0};
+  if(o.kind==="half")return {opt:o,inT:"8:00 AM",ot:0,pay:me.half};
+  return {opt:o,inT:"8:00 AM",ot:o.ot,pay:me.daily+o.ot*me.ot};
+}
+function endFromRec(r){
+  if(r.status==="off"||r.status==="offwork")return "OFF DAY"; if(r.status==="half")return "12:00 PM";
+  const o=OPTIONS.find(x=>x.v===r.out)||OPTIONS.find(x=>x.ot===r.ot&&!x.kind); return o?o.v:"05:00 PM";
+}
+
+/* ---------- theme ---------- */
+function applyTheme(t){
+  document.documentElement.setAttribute("data-theme",t);
+  const dark=t==="dark"||(t==="auto"&&!(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches));
+  const m=$('meta[name="theme-color"]'); if(m)m.setAttribute("content",dark?"#071026":"#eef3fb");
+  $$("#themeSeg button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+}
+function setTheme(t){store.set(THEME_KEY,t);applyTheme(t);applyRange();}
+/* ရက်စွဲစာလုံး အရောင် (dark, light အတွက် တစ်မျိုးစီ) */
+const RANGE_KEY="kst_range", RANGE_COLORS={cyan:["#5EEAD4","#0B7A75"],gold:["#FFD166","#B45309"],pink:["#FF8FC7","#BE185D"],green:["#86EFAC","#15803D"],orange:["#FFA45C","#C2410C"],white:["#FFFFFF","#0F172A"]};
+function isDark(){const t=document.documentElement.getAttribute("data-theme")||"auto";return t==="dark"||(t==="auto"&&!(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches));}
+function applyRange(){
+  let id=store.get(RANGE_KEY)||"cyan"; if(!RANGE_COLORS[id])id="cyan";
+  document.documentElement.style.setProperty("--range",RANGE_COLORS[id][isDark()?0:1]);
+  const box=$("#rangeSw"); if(box){box.innerHTML=Object.keys(RANGE_COLORS).map(k=>'<button class="sw'+(k===id?' on':'')+'" data-act="rangeColor" data-c="'+k+'" aria-label="'+k+'" style="background:'+RANGE_COLORS[k][isDark()?0:1]+'"></button>').join("");}
+}
+if(window.matchMedia)try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyRange);}catch(e){}
+
+/* ---------- server calls ---------- */
+function call(fn,...args){
+  return new Promise((resolve,reject)=>{
+    const run=google.script.run.withSuccessHandler(resolve).withFailureHandler(err=>{handleFail(err);reject(err);});
+    run[fn].apply(run,args);
+  });
+}
+function handleFail(err){
+  const msg=(err&&err.message)?err.message:String(err);
+  if(msg.indexOf("AUTH_ADMIN")>=0){admLocalOut();toast("Admin session ကုန်ပါပြီ၊ ပြန်ဝင်ပါ","err");}
+  else if(msg.indexOf("AUTH")>=0){toast("Session ကုန်သွားပါပြီ၊ ပြန် login ဝင်ပါ (သို့) အကောင့်ကို ပိတ်ထားနိုင်ပါတယ်","err");logout(true);}
+  else toast(msg.replace(/^Error:\s*/,""),"err");
+}
+
+/* ---------- toast & sheets ---------- */
+let toastTimer=null, toastAction=null, sheetClose=null, dlgResolve=null;
+function toast(msg,type,action){
+  const t=$("#toast"); t.className=type==="err"?"err":"";
+  toastAction=action&&action.fn||null;
+  t.innerHTML="<span>"+esc(msg)+"</span>"+(action?'<button data-act="toastAction">'+esc(action.label)+"</button>":"");
+  void t.offsetWidth; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),type==="err"?5200:(action?5200:2800));
+}
+function openSheet(html,opts){
+  opts=opts||{};
+  $("#sheet").innerHTML='<div class="grab"></div>'+html;
+  const o=$("#overlay"); o.dataset.persist=opts.persist?"1":""; sheetClose=opts.onClose||null;
+  o.classList.add("open");
+}
+function closeSheet(){
+  $("#overlay").classList.remove("open");
+  const f=sheetClose; sheetClose=null; if(f)f();
+}
+function confirmBox(o){
+  return new Promise(res=>{
+    dlgResolve=res;
+    openSheet('<h3 class="sh-t">'+esc(o.title)+'</h3><p class="muted">'+esc(o.text||"")+'</p>'+
+      '<div class="row2"><button class="btn ghost" data-act="dlgNo">'+esc(o.cancel||"မလုပ်တော့ဘူး")+'</button>'+
+      '<button class="btn '+(o.danger?"danger":"primary")+'" data-act="dlgYes">'+esc(o.ok||"OK")+'</button></div>',
+      {onClose:()=>{if(dlgResolve){dlgResolve(false);dlgResolve=null;}}});
+  });
+}
+
+/* ---------- local cache (ဖွင့်တာနဲ့ ချက်ချင်းပြဖို့) ---------- */
+const NOWY=()=>new Date().getFullYear();
+const RK=(m,y)=>(y||state.yr)+"-"+m;
+const ckey=(m,y)=>"kst_c4_"+(me?me.username:"")+"_"+RK(m,y);
+function peek(m,y){
+  const k=RK(m,y);
+  if(state.recs[k])return state.recs[k];
+  const c=store.get(ckey(m,y)); if(!c)return null;
+  try{const items=JSON.parse(c); state.recs[k]=items.map(toRec); state.recs[k].stale=true; return state.recs[k];}catch(e){return null;}
+}
+function fetchMonth(m,y){
+  y=y||state.yr;
+  return call("getMonthData",token,m,y).then(items=>{
+    store.set(ckey(m,y),JSON.stringify(items));
+    const recs=items.map(toRec); state.recs[RK(m,y)]=recs; return recs;
+  });
+}
+function loadYears(){
+  return call("listYears",token).then(ys=>{state.years=ys;buildYearSelects();}).catch(()=>{});
+}
+function yearList(){
+  const set=new Set((state.years||[]).concat([NOWY(),state.yr]));
+  return Array.from(set).sort((a,b)=>b-a);
+}
+function buildYearSelects(){
+  const h=yearList().map(y=>'<option value="'+y+'">'+y+'</option>').join("");
+  ["yearSel","yearSelR"].forEach(id=>{const e=$("#"+id); if(e){e.innerHTML=h;e.value=state.yr;}});
+}
+function noteYear(y){ if(y&&(state.years||[]).indexOf(y)<0){state.years=(state.years||[]).concat([y]);buildYearSelects();} }
+function onYear(y){
+  state.yr=+y; state.page=0; state.unlocked.clear(); state.year=null; state.yearSel=-1; buildYearSelects();
+  if(state.view==="list")loadList(); else if(state.view==="report")loadReport();
+}
+function clearCaches(){
+  try{Object.keys(localStorage).filter(k=>k.indexOf("kst_c")===0).forEach(k=>localStorage.removeItem(k));}catch(e){}
+  state.recs={}; state.year=null;
+}
+
+/* =====================================================================
+   AUTH
+   ===================================================================== */
+function showScreen(which){
+  $("#splash").classList.toggle("hidden",which!=="splash");
+  $("#auth").classList.toggle("hidden",which!=="auth");
+  $("#app").classList.toggle("hidden",which!=="app");
+}
+function tryResume(){
+  const t=store.get(TOKEN_KEY);
+  if(!t){showScreen("auth");return;}
+  const giveUp=setTimeout(()=>showScreen("auth"),20000);
+  google.script.run
+    .withSuccessHandler(r=>{clearTimeout(giveUp); if(r&&r.ok)enterApp(r); else{store.del(TOKEN_KEY);showScreen("auth");}})
+    .withFailureHandler(()=>{clearTimeout(giveUp);showScreen("auth");})
+    .resumeSession(t);
+}
+function toggleAuth(){
+  authMode=authMode==="login"?"register":"login";
+  const reg=authMode==="register";
+  $("#regFields").classList.toggle("hidden",!reg);
+  $("#username").placeholder=reg?"Username":"Username သို့မဟုတ် Email";
+  $("#authTitle").textContent=reg?"REGISTER":"WELCOME";
+  $("#authSub").textContent=reg?"အကောင့်အသစ်ဖွင့်ရန်":"Login to continue";
+  resetCode(); $("#authBtn").textContent=authLabel();
+  $("#authToggle").textContent=reg?"Login ပြန်ဝင်မယ်":"အကောင့်အသစ်ဖွင့်မယ်";
+}
+const authLabel=()=>authMode==="login"?"LOGIN":(state.codeSent?"REGISTER":"Email ကုတ်တောင်းမည်");
+let resendT=null;
+function resetCode(){
+  state.codeSent=null; clearInterval(resendT); const b=$("#codeBox"); if(b)b.classList.add("hidden"); const c=$("#regCode"); if(c)c.value="";
+  const ab=$("#authBtn"); if(ab)ab.textContent=authLabel();
+}
+function startResend(){
+  const a=$("#resendCode"); let n=60; clearInterval(resendT); a.dataset.wait="1";
+  const tick=()=>{ if(n<=0){clearInterval(resendT);a.dataset.wait="";a.textContent="ကုတ်ပြန်ပို့မယ်";return;} a.textContent="ပြန်ပို့ရန် "+n+" စက္ကန့်စောင့်ပါ"; n--; };
+  tick(); resendT=setInterval(tick,1000);
+}
+function resendCode(){
+  const a=$("#resendCode"); if(a.dataset.wait||!state.codeSent)return;
+  call("requestRegisterCode",state.codeSent).then(r=>{ if(r.ok){toast("ကုတ် ပြန်ပို့ပြီးပါပြီ");startResend();} else toast(r.msg,"err"); }).catch(()=>{});
+}
+function submitAuth(){
+  const user=$("#username").value.trim(), pass=$("#password").value, btn=$("#authBtn");
+  if(!user||!pass){toast("Username နဲ့ Password ထည့်ပါ","err");return;}
+  if(authMode==="login"&&user.toLowerCase()==="admin"){
+    btn.disabled=true; btn.textContent="...";
+    call("adminLogin",pass).then(r=>{
+      btn.disabled=false; btn.textContent=authLabel();
+      if(!r||!r.ok){toast((r&&r.msg)||"မဝင်နိုင်ပါ","err");return;}
+      admTok=r.token; store.set(ADM_KEY,admTok); $("#password").value=""; $("#username").value=""; openAdmin();
+    }).catch(()=>{btn.disabled=false;btn.textContent=authLabel();});
+    return;
+  }
+  let p;
+  if(authMode==="register"){
+    const email=$("#regEmail").value.trim();
+    if(!validEmail(email)){toast("Email မှန်မှန်ကန်ကန် ထည့်ပါ","err");return;}
+    if(pass!==$("#password2").value){toast("Password နှစ်ခု မတူပါ","err");return;}
+    if(!state.codeSent||state.codeSent!==email.toLowerCase()){
+      btn.disabled=true; btn.textContent="...";
+      call("requestRegisterCode",email).then(r=>{
+        btn.disabled=false;
+        if(!r||!r.ok){toast((r&&r.msg)||"ကုတ်မပို့နိုင်ပါ","err");btn.textContent=authLabel();return;}
+        state.codeSent=email.toLowerCase(); $("#codeBox").classList.remove("hidden"); btn.textContent=authLabel(); startResend();
+        toast("Email ကို ကုတ်ပို့ပြီးပါပြီ — ကုတ်ထည့်ပါ"); setTimeout(()=>$("#regCode").focus(),200);
+      }).catch(()=>{btn.disabled=false;btn.textContent=authLabel();});
+      return;
+    }
+    const code=$("#regCode").value.trim();
+    if(!/^\d{6}$/.test(code)){toast("ကုတ် ၆ လုံး ထည့်ပါ","err");$("#regCode").focus();return;}
+    btn.disabled=true; btn.textContent="...";
+    p=call("registerUser",user,pass,$("#regDaily").value,$("#regOt").value,email,code);
+  }else{
+    btn.disabled=true; btn.textContent="...";
+    p=call("login",user,pass);
+  }
+  p.then(r=>{
+    btn.disabled=false; btn.textContent=authLabel();
+    if(r&&r.pending){
+      if(authMode==="register"){$("#password").value="";$("#password2").value="";toggleAuth();}
+      pendingNotice(r.msg); return;
+    }
+    if(!r||!r.ok){toast((r&&r.msg)||"မအောင်မြင်ပါ","err");return;}
+    if($("#rememberMe").checked)store.set(TOKEN_KEY,r.token); else store.del(TOKEN_KEY);
+    $("#password").value=""; $("#password2").value=""; resetCode();
+    enterApp(r);
+  }).catch(()=>{btn.disabled=false;btn.textContent=authLabel();});
+}
+function pendingNotice(msg){
+  openSheet('<h3 class="sh-t">⏳ Admin ခွင့်ပြုချက် စောင့်ပါ</h3><p class="muted">'+esc(msg||"")+'</p><button class="btn primary block" data-act="dlgNo" style="margin-top:14px">OK</button>');
+}
+function enterApp(r){
+  token=r.token; me=r.profile; state.addInit=false; state.recs={}; state.year=null; state.monthPicked=false; state.month=MONTHS[new Date().getMonth()]; state.yr=NOWY(); state.years=[];
+  showScreen("app");
+  $("#who").textContent=me.username;
+  paintAvatar();
+  buildYearSelects(); loadYears();
+  applyTheme(store.get(THEME_KEY)||"auto");
+  buildMonthSelect();
+  go("home");
+  if(!me.email)askEmail();
+  setTimeout(()=>{ if(!token)return; google.script.run.withSuccessHandler(n=>{ if(n>0&&token){setBadge(n);toast("💬 Support က စာပြန်ထားပါတယ်",null,{label:"ဖတ်မယ်",fn:openSupport});} }).withFailureHandler(()=>{}).supportUnread(token); },2500);
+}
+function logout(silent){
+  const t=token; token=null; me=null; clearCaches(); store.del(TOKEN_KEY);
+  if(t&&silent!==true){try{google.script.run.withFailureHandler(()=>{}).logoutSession(t);}catch(e){}}
+  closeSheet(); showScreen("auth");
+  if(authMode==="register")toggleAuth();
+  if(!silent)toast("Logout ပြီးပါပြီ");
+}
+function askEmail(){
+  openSheet('<h3 class="sh-t">Email ထည့်ပါ</h3><p class="muted sm">အကောင့်အတွက် Email တစ်ခု လိုအပ်ပါတယ်</p>'+
+    '<input id="askMail" type="email" class="field" placeholder="name@example.com" style="margin-top:12px" autocomplete="email">'+
+    '<p id="askErr" class="hint err"></p><button class="btn primary block" data-act="askMailSave" style="margin-top:8px">သိမ်းမယ်</button>',{persist:true});
+  setTimeout(()=>{const i=$("#askMail"); if(i)i.focus();},350);
+}
+function saveAskMail(btn){
+  const v=$("#askMail").value.trim();
+  if(!validEmail(v)){$("#askErr").textContent="Email ပုံစံ မမှန်ပါ";return;}
+  btn.disabled=true;
+  google.script.run.withSuccessHandler(r=>{
+    btn.disabled=false;
+    if(!r.ok){$("#askErr").textContent=r.msg;return;}
+    me=r.profile; closeSheet(); toast("Email သိမ်းပြီးပါပြီ"); if(state.view==="settings")renderSettings();
+  }).withFailureHandler(e=>{btn.disabled=false;$("#askErr").textContent=(e&&e.message)||"Error";}).updateEmail(token,v);
+}
+
+/* =====================================================================
+   NAVIGATION
+   ===================================================================== */
+function go(v){
+  state.view=v;
+  $$(".view").forEach(e=>e.classList.toggle("active",e.id==="v-"+v));
+  $$(".tab").forEach(t=>t.classList.toggle("active",t.dataset.go===v));
+  window.scrollTo(0,0);
+  if(v==="home")loadHome();
+  else if(v==="list")loadList();
+  else if(v==="report")loadReport();
+  else if(v==="add")initAdd();
+  else if(v==="settings")renderSettings();
+}
+function refreshView(){
+  state.year=null;
+  if(state.view==="home")loadHome(); else if(state.view==="list")loadList(); else if(state.view==="report")loadReport();
+}
+
+/* =====================================================================
+   HOME
+   ===================================================================== */
+function greet(){const h=new Date().getHours();return h<12?"မင်္ဂလာနံနက်ခင်းပါ":h<17?"မင်္ဂလာနေ့လည်ခင်းပါ":h<20?"မင်္ဂလာညနေခင်းပါ":"မင်္ဂလာညချမ်းပါ";}
+function homeSkeleton(){
+  $("#homeBody").innerHTML='<div class="stack"><div class="sk" style="height:150px"></div><div class="sk" style="height:110px"></div><div class="sk" style="height:190px"></div></div>';
+}
+function loadHome(){
+  const mi=new Date().getMonth(), cur=MONTHS[mi], Y=NOWY();
+  const a=peek(cur,Y);
+  if(a)renderHome(cur,a,[]); else homeSkeleton();
+  fetchMonth(cur,Y).then(x=>{
+    if(state.view==="home")renderHome(cur,x,[]);
+  }).catch(()=>{ if(!a)$("#homeBody").innerHTML='<div class="card empty"><div class="em">📡</div>ချိတ်ဆက်လို့ မရပါ<br><button class="btn ghost" style="margin-top:12px" data-act="refresh">ပြန်ကြိုးစားမယ်</button></div>'; });
+}
+function countUp(el,to,key){
+  if(!el)return;
+  if(state.seen[key]===to){el.textContent=baht(to);return;}
+  state.seen[key]=to; const t0=performance.now(), ms=750;
+  (function f(t){const p=Math.min(1,(t-t0)/ms), e=1-Math.pow(1-p,3); el.textContent=baht(to*e); if(p<1)requestAnimationFrame(f);})(t0);
+}
+function animateIn(root){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    $$("[data-h]",root).forEach(el=>{el.style.height=el.dataset.h+"%";});
+    $$("[data-off]",root).forEach(el=>{el.style.strokeDashoffset=el.dataset.off;});
+  }));
+}
+function barsHtml(items,labelFn){
+  const max=Math.max(1,...items.map(r=>r.pay));
+  return '<div class="bars">'+items.map(r=>{
+    const h=r.status==="off"?6:Math.max(10,Math.round(r.pay/max*100));
+    const cls=r.status==="off"?"off":(r.status==="half"?"half":((r.ot>0||r.status==="offwork")?"ot":""));
+    return '<div class="bar '+cls+'"><div class="col"><i data-h="'+h+'"></i></div><span>'+labelFn(r)+'</span></div>';
+  }).join("")+'</div>';
+}
+function renderHome(month,cur,nxt){
+  // ၂၈ ခုပြည့်ပြီး နောက်လ sheet ကို ကျော်သွားရင် နောက်လ sheet ကို "လက်ရှိ" အဖြစ်သုံး
+  const useNext=false;
+  const m=useNext?MONTHS[(MONTHS.indexOf(month)+1)%12]:month, recs=useNext?nxt:cur;
+  if(!state.monthPicked){state.month=m;state.yr=NOWY();}
+  const st=stats(recs), mi=MONTHS.indexOf(m);
+  const goal=me.goal||0, pct=goal?Math.min(1,st.pay/goal):0;
+  const PS=psz(), lastPage=Math.max(0,Math.ceil(recs.length/PS)-1), per=recs.slice(lastPage*PS,lastPage*PS+PS), ps=stats(per);
+  const now=new Date(), td=todayStr();
+  const todayRec=cur.concat(nxt).find(r=>r.date===td);
+  const circ=2*Math.PI*34;
+
+  let todayHtml;
+  if(todayRec){
+    const em=todayRec.status==="off"?"🌴":(todayRec.status==="half"?"🌗":(todayRec.status==="offwork"?"💼":"✅"));
+    const tt=todayRec.status==="off"?"ဒီနေ့ အလုပ်ပိတ်ရက်":(todayRec.status==="half"?"ဒီနေ့ နေ့တဝက်":(todayRec.status==="offwork"?"ဒီနေ့ ပိတ်ရက် အလုပ်ဆင်း":"ဒီနေ့ မှတ်ပြီးပါပြီ"));
+    todayHtml='<div class="st"><div class="em">'+em+'</div><div style="flex:1"><div style="font-weight:700">'+tt+'</div><div class="muted sm">'+
+      (todayRec.status==="full"?"ထွက်ချိန် "+esc(outLabel(todayRec))+" · OT "+num(todayRec.ot)+" hr":"")+'</div></div>'+
+      '<div style="text-align:right"><div class="gold" style="font-weight:800">'+baht(todayRec.pay)+'</div><button class="link sm" data-act="editToday">ပြင်မယ်</button></div></div>';
+  }else{
+    todayHtml='<div class="st"><div class="em">⏰</div><div style="flex:1"><div style="font-weight:700">ဒီနေ့ မှတ်မလား?</div><div class="muted sm">ထွက်ချိန်ကို တစ်ချက်နှိပ်ရုံပဲ</div></div></div>'+
+      '<div class="quick">'+OPTIONS.map(o=>'<button class="qbtn '+(o.kind||"")+'" data-act="quick" data-v="'+o.v+'">'+esc(o.t)+'<small>'+esc(o.s)+'</small></button>').join("")+'</div>';
+  }
+
+  const first=per[0], last=per[per.length-1];
+  $("#homeBody").innerHTML='<div class="stack">'+
+    '<div class="hello"><div><small>'+greet()+'</small><h1>'+esc(me.username)+' 👋</h1></div><div class="dt">'+DAYS_MM[now.getDay()]+'၊ '+now.getDate()+' '+MONTHS_MM[now.getMonth()]+'</div></div>'+
+
+    '<div class="card hero"><div class="hero-top"><div><div class="muted sm" style="font-weight:600">'+MONTHS_MM[mi]+' · '+m+'</div>'+
+      '<div class="big" id="heroPay">'+baht(0)+'</div></div>'+
+      (goal?'<div class="ringwrap"><svg class="ring" viewBox="0 0 84 84"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#2ec4b6"/></linearGradient></defs>'+
+        '<circle class="bg" cx="42" cy="42" r="34"/><circle class="fg" cx="42" cy="42" r="34" style="stroke-dasharray:'+circ+';stroke-dashoffset:'+circ+'" data-off="'+(circ*(1-pct))+'"/></svg>'+
+        '<div class="ringtxt">'+Math.round(pct*100)+'%</div></div>':'')+
+    '</div>'+
+    '<div class="pills"><span class="pill">📅 အလုပ်လုပ် '+st.days+' ရက်</span><span class="pill">⏱ OT '+num(st.ot)+' hr</span><span class="pill">🌴 ပိတ် '+st.off+' ရက်</span></div>'+
+    (goal?'<div class="goalnote">ရည်မှန်းချက် '+baht(goal)+' · '+(st.pay>=goal?'🎉 ပြည့်မီပါပြီ':'ကျန်သေး '+baht(goal-st.pay))+'</div>'
+         :'<div class="goalnote">🎯 လစဉ်ရည်မှန်းချက် သတ်မှတ်ချင်ရင် <a data-go="settings">ဆက်တင်မှာ ထည့်ပါ</a></div>')+
+    '</div>'+
+
+    '<div class="card today">'+todayHtml+'</div>'+
+
+    '<div class="card"><div class="rowb" style="margin-bottom:12px"><h3 class="h" style="margin:0">'+(me.period===0?'ဒီလ':'လက်ရှိ '+perWord())+'</h3><span class="muted sm">'+
+      (first?esc(first.date.slice(5))+' → '+esc(last.date.slice(5)):'—')+'</span></div>'+
+      (per.length?barsHtml(per,r=>r.d?r.d.getDate():"–")+
+        '<div class="legend"><span><b style="background:var(--accent)"></b>ပုံမှန်</span><span><b style="background:var(--gold)"></b>OT</span><span><b style="background:var(--half)"></b>နေ့တဝက်</span><span><b style="background:var(--line)"></b>ပိတ်</span></div>'+
+        '<div class="sumgrid"><div><small>OT</small><b class="gold">'+num(ps.ot)+' hr</b></div><div class="r"><small>စုစုပေါင်း</small><b class="gold">'+baht(ps.pay)+'</b></div></div>'
+        :'<div class="empty" style="padding:18px"><div class="em">📝</div>မှတ်တမ်း မရှိသေးပါ</div>')+
+    '</div>'+
+
+    '<div class="grid3"><div class="stat"><small>တစ်ရက်ပျမ်းမျှ</small><b>'+baht(st.days?st.pay/st.days:0)+'</b></div>'+
+      '<div class="stat"><small>အများဆုံးနေ့</small><b>'+(st.best?baht(st.best.pay):"—")+'</b></div>'+
+      '<div class="stat"><small>OT လုပ်ခ</small><b>'+baht(st.otPay)+'</b></div></div>'+
+    '</div>';
+
+  countUp($("#heroPay"),st.pay,"hero:"+m);
+  animateIn($("#homeBody"));
+}
+function quickAdd(v){
+  const date=todayStr();
+  $$(".qbtn").forEach(b=>b.disabled=true);
+  call("addKYOESARTHU",token,{date:date,endTime:v,extraPay:v==="OFF DAY"?(me.offPay||0):0}).then(res=>{
+    if(!res.success){toast(res.message,"err");refreshView();return;}
+    vibrate(); state.year=null;
+    toast("ဒီနေ့ မှတ်ပြီးပါပြီ ✓","ok",{label:"ပြန်ဖျက်",fn:()=>undoAdd(res.month,date,res.year)});
+    noteYear(res.year); fetchMonth(res.month,res.year).then(()=>{if(state.view==="home")loadHome();});
+  }).catch(()=>refreshView());
+}
+function undoAdd(month,date,year){
+  fetchMonth(month,year).then(recs=>{
+    const r=recs.find(x=>x.date===date); if(!r)return;
+    return call("deleteByRowIndex",token,r.rowIndex,r.sheetName).then(()=>{state.year=null;toast("ပြန်ဖျက်ပြီးပါပြီ");return fetchMonth(month,year);}).then(()=>refreshView());
+  }).catch(()=>{});
+}
+
+/* =====================================================================
+   ADD
+   ===================================================================== */
+function chipsHtml(sel){
+  return OPTIONS.map(o=>'<button class="opt '+(o.kind||"")+(o.v===sel?" on":"")+'" data-act="chip" data-v="'+o.v+'"><b>'+esc(o.t)+'</b><small>'+esc(o.s)+'</small></button>').join("");
+}
+function pvHtml(c){
+  return '<div class="pv"><small>ဝင်ချိန်</small><b>'+esc(c.inT)+'</b></div><div class="pv"><small>OT</small><b class="gold">'+num(c.ot)+' hr</b></div><div class="pv"><small>လုပ်ခ</small><b class="okc">'+baht(c.pay)+'</b></div>';
+}
+function renderAdd(){
+  $("#chipsSingle").innerHTML=chipsHtml(state.add.end);
+  $("#offBoxS").classList.toggle("hidden",state.add.end!=="OFF DAY");
+  $("#addPreview").innerHTML=pvHtml(calcOpt(state.add.end,extraOf("offPayS")));
+  $("#chipsBulk").innerHTML=chipsHtml(state.bulk.end);
+  $("#bulkWd").innerHTML=DAYS.map((d,i)=>'<button data-act="wd" data-i="'+i+'" class="'+(state.bulk.skip.has(i)?"on":"")+'">'+d+'</button>').join("");
+  $$("#bulkModeSeg button").forEach(b=>b.classList.toggle("on",b.dataset.m===state.bulk.mode));
+  updateBulkInfo(); updateDup();
+}
+function initAdd(){
+  if(!$("#addDate").value)$("#addDate").value=todayStr();
+  if(!state.addInit){state.addInit=true;$("#offPayS").value=me.offPay||0;$("#offPayB").value=me.offPay||0;}
+  if(!$("#bulkStart").value){$("#bulkStart").value=todayStr();$("#bulkEnd").value=todayStr();}
+  renderAdd();
+}
+function dateExists(ds){return Object.keys(state.recs).some(m=>state.recs[m].some(r=>r.date===ds));}
+function updateDup(){$("#dupHint").classList.toggle("hidden",!dateExists($("#addDate").value));}
+function bulkDates(){
+  const a=parseDate($("#bulkStart").value), b=parseDate($("#bulkEnd").value); if(!a||!b||b<a)return null;
+  const out=[]; for(let d=new Date(a);d<=b&&out.length<400;d.setDate(d.getDate()+1)){out.push(new Date(d));} return out;
+}
+function updateBulkInfo(){
+  const el=$("#bulkInfo"), ds=bulkDates();
+  if(!ds){el.textContent="ရက်စွဲကို ပြန်စစ်ပါ (ပြီးဆုံးရက်က စတင်ရက်ထက် စောလို့မရ)";el.className="hint err";return;}
+  if(ds.length>31){el.textContent="တစ်ကြိမ်မှာ ၃၁ ရက်ထက် မပိုရပါ (အခု "+ds.length+" ရက်)";el.className="hint err";return;}
+  const sel=ds.filter(d=>state.bulk.skip.has(d.getDay())).length, n=ds.length-sel, ex=extraOf("offPayB");
+  const c=calcOpt(state.bulk.end,ex), mode=state.bulk.mode;
+  $("#offBoxB").classList.toggle("hidden",!((mode==="off"&&state.bulk.skip.size>0)||state.bulk.end==="OFF DAY"));
+  el.className="hint muted";
+  if(mode==="off"&&sel>0) el.textContent="အလုပ်ရက် "+n+" ရက် × "+baht(c.pay)+" + ပိတ်ရက် "+sel+" ရက် × "+baht(ex)+" ≈ "+baht(n*c.pay+sel*ex);
+  else el.textContent="ထည့်မယ့်ရက် "+n+" ရက် × "+baht(c.pay)+" ≈ "+baht(n*c.pay)+(sel?" ("+sel+" ရက် ကျော်)":"");
+}
+function submitAdd(){
+  const date=$("#addDate").value; if(!date){toast("ရက်စွဲ ရွေးပါ","err");return;}
+  const btn=$("#btnAdd"); btn.disabled=true; btn.textContent="သိမ်းနေပါတယ်...";
+  call("addKYOESARTHU",token,{date:date,endTime:state.add.end,extraPay:state.add.end==="OFF DAY"?extraOf("offPayS"):0}).then(res=>{
+    btn.disabled=false; btn.textContent="သိမ်းမယ်";
+    if(!res.success){toast(res.message,"err");return;}
+    vibrate(); state.year=null;
+    toast("သိမ်းဆည်းပြီးပါပြီ ✓","ok",{label:"ကြည့်မယ်",fn:()=>{state.month=res.month;state.yr=res.year;buildYearSelects();state.monthPicked=true;state.page=1e6;go("list");}});
+    noteYear(res.year); fetchMonth(res.month,res.year).then(updateDup);
+    // နောက်ရက်ကို အလိုအလျောက် ရွေးပေး (ဆက်ထည့်ရလွယ်အောင်)
+    const d=parseDate(date); if(d){d.setDate(d.getDate()+1);$("#addDate").value=dateToStr(d);}
+  }).catch(()=>{btn.disabled=false;btn.textContent="သိမ်းမယ်";});
+}
+function submitBulk(){
+  const ds=bulkDates(); if(!ds||ds.length>31){updateBulkInfo();toast("ရက်စွဲကို ပြန်စစ်ပါ","err");return;}
+  const btn=$("#btnBulk"); btn.disabled=true; btn.textContent="ထည့်နေပါတယ်... (ခဏစောင့်ပါ)";
+  call("addRange",token,{start:$("#bulkStart").value,end:$("#bulkEnd").value,endTime:state.bulk.end,skipDays:state.bulk.mode==="skip"?Array.from(state.bulk.skip):[],offDays:state.bulk.mode==="off"?Array.from(state.bulk.skip):[],offPay:extraOf("offPayB")}).then(res=>{
+    btn.disabled=false; btn.textContent="ရက်များစွာ ထည့်မယ်";
+    if(!res.success){toast(res.message,"err");return;}
+    vibrate(); state.year=null;
+    toast(res.added+" ရက် ထည့်ပြီးပါပြီ"+(res.dup?" · "+res.dup+" ရက် ရှိပြီးသား":""),"ok",res.month?{label:"ကြည့်မယ်",fn:()=>{state.month=res.month;state.yr=res.year;buildYearSelects();state.monthPicked=true;state.page=1e6;go("list");}}:null);
+    if(res.month){noteYear(res.year);state.recs={};fetchMonth(res.month,res.year).then(updateDup);}
+  }).catch(()=>{btn.disabled=false;btn.textContent="ရက်များစွာ ထည့်မယ်";});
+}
+
+/* =====================================================================
+   LIST
+   ===================================================================== */
+function buildMonthSelect(){
+  $("#monthSel").innerHTML=MONTHS.map((m,i)=>'<option value="'+m+'">'+MONTHS_MM[i]+'</option>').join("");
+}
+const pageKey=()=>state.month+":"+state.page;
+function isLocked(items){return me.period!==0&&items.length>=psz()&&!state.unlocked.has(pageKey());}
+function pageItems(){const recs=peek(state.month)||[];const PS=psz(),pages=Math.max(1,Math.ceil(recs.length/PS));if(state.page>pages-1)state.page=pages-1;return recs.slice(state.page*PS,state.page*PS+PS);}
+function loadList(){
+  const m=state.month, y=state.yr; $("#monthSel").value=m; buildYearSelects(); state.listErr=false;
+  renderList();
+  fetchMonth(m,y).then(()=>{if(state.view==="list"&&state.month===m&&state.yr===y)renderList();}).catch(()=>{state.listErr=true;if(state.view==="list")renderList();});
+}
+function dayCard(r,i){
+  const dn=r.d?DAYS[r.d.getDay()]:"", dd=r.d?r.d.getDate():"–";
+  let title,sub,cls=r.status;
+  if(r.status==="off"){title="အလုပ်ပိတ်ရက်";sub="";}
+  else if(r.status==="offwork"){title="ပိတ်ရက် · အလုပ်ဆင်း";sub="";cls="offwork";}
+  else if(r.status==="half"){title="နေ့တဝက်";sub="အလုပ်ဝင် "+esc(inLabel(r));}
+  else{title=esc(inLabel(r))+" – "+esc(outLabel(r)); sub=r.ot>0?"OT "+num(r.ot)+" hr · "+baht(r.otPay):"OT မရှိ"; if(r.ot>0)cls="ot";}
+  return '<button class="day '+cls+'" data-act="edit" data-i="'+i+'"><div class="dd '+(r.d&&r.d.getDay()===0?"sun":"")+'"><b>'+dd+'</b><span>'+dn+'</span></div>'+
+    '<div class="dm"><div class="t1">'+title+'</div><div class="t2">'+sub+'</div></div><div class="dp">'+(r.status==="off"?"OFF":baht(r.pay))+'</div></button>';
+}
+function renderList(){
+  const m=state.month, box=$("#listBody"), recs=peek(m);
+  if(!recs){
+    box.innerHTML=state.listErr?'<div class="card empty"><div class="em">📡</div>ချိတ်ဆက်လို့ မရပါ<br><button class="btn ghost" style="margin-top:12px" data-act="refresh">ပြန်ကြိုးစားမယ်</button></div>'
+      :'<div class="stack"><div class="sk" style="height:128px"></div><div class="sk" style="height:66px"></div><div class="sk" style="height:66px"></div><div class="sk" style="height:66px"></div></div>';
+    return;
+  }
+  if(!recs.length){
+    box.innerHTML='<div class="card empty"><div class="em">🗒️</div>'+MONTHS_MM[MONTHS.indexOf(m)]+'လမှာ မှတ်တမ်း မရှိသေးပါ<br><button class="btn primary" style="margin-top:14px" data-go="add">+ မှတ်တမ်းထည့်မယ်</button></div>';
+    return;
+  }
+  const PS=psz(), pages=Math.max(1,Math.ceil(recs.length/PS)); if(state.page>pages-1)state.page=pages-1; if(state.page<0)state.page=0;
+  const items=recs.slice(state.page*PS,state.page*PS+PS), st=stats(items), locked=isLocked(items), PW=perWord();
+  box.innerHTML='<div class="stack">'+
+    '<div class="card sum"><div class="rowb"><button class="icon-btn" data-act="pg" data-d="-1" '+(state.page===0?"disabled":"")+' aria-label="prev">‹</button>'+
+      '<div class="ctr"><div class="range num">'+esc(items[0].date)+' → '+esc(items[items.length-1].date)+'</div><div class="muted sm">PAGE '+(state.page+1)+' / '+pages+' · '+items.length+' ရက်</div></div>'+
+      '<button class="icon-btn" data-act="pg" data-d="1" '+(state.page>=pages-1?"disabled":"")+' aria-label="next">›</button></div>'+
+      '<div class="sumgrid"><div><small>'+PW+' OT</small><b class="gold">'+num(st.ot)+' hr</b></div><div class="r"><small>'+PW+' စုစုပေါင်း</small><b class="gold">'+baht(st.pay)+'</b></div></div></div>'+
+    (me.period!==0&&items.length>=PS?(locked?'<div class="lock"><span>🔒 '+PW+' ပြည့်လို့ ပိတ်ထားပါတယ်</span><button class="mini" data-act="unlock">ပြင်ခွင့်ဖွင့်မယ်</button></div>'
+                            :'<div class="lock open"><span>🔓 ပြင်လို့ရပါပြီ</span><button class="mini" data-act="relock">ပြန်ပိတ်မယ်</button></div>'):"")+
+    '<div class="days">'+items.map(dayCard).join("")+'</div></div>';
+}
+async function onEdit(i){
+  const items=pageItems(), r=items[i]; if(!r)return;
+  if(isLocked(items)){
+    const ok=await confirmBox({title:"ပိတ်ထားတဲ့ ကာလပါ",text:"ဒီ "+perWord()+"စာ ပြည့်ပြီး ပိတ်ထားပါတယ်။ ပြင်ခွင့်ဖွင့်မလား?",ok:"ဖွင့်မယ်"});
+    if(!ok)return; state.unlocked.add(pageKey()); renderList();
+  }
+  openEdit(r);
+}
+function openEdit(r){
+  state.edit={rec:r,end:endFromRec(r)}; const ex=r.status==="offwork"?r.pay:0;
+  openSheet('<h3 class="sh-t">မှတ်တမ်း ပြင်ရန်</h3>'+
+    '<label class="lbl">ရက်စွဲ</label><input type="date" id="edDate" class="field" value="'+esc(r.date)+'">'+
+    '<label class="lbl">အလုပ်ထွက်ချိန်</label><div class="opts" id="edChips">'+chipsHtml(state.edit.end)+'</div>'+
+    '<div id="offBoxE" class="'+(state.edit.end==="OFF DAY"?"":"hidden")+'"><label class="lbl">ပိတ်ရက်မှာ အလုပ်ဆင်းရင် ရမယ့်ငွေ (฿) — မဆင်းရင် 0</label><input type="number" id="edExtra" class="field" inputmode="decimal" min="0" value="'+ex+'"></div>'+
+    '<div class="preview" id="edPreview">'+pvHtml(calcOpt(state.edit.end,ex))+'</div>'+
+    '<div class="row2" style="margin-top:0"><button class="btn danger" data-act="edDelete">🗑 ဖျက်မယ်</button><button class="btn primary" id="edSaveBtn" data-act="edSave">သိမ်းမယ်</button></div>');
+}
+function saveEdit(){
+  const e=state.edit, nd=$("#edDate").value, btn=$("#edSaveBtn");
+  if(!nd){toast("ရက်စွဲ ရွေးပါ","err");return;}
+  btn.disabled=true;
+  call("updateRecord",token,e.rec.rowIndex,e.rec.sheetName,e.end,nd!==e.rec.date?nd:undefined,e.end==="OFF DAY"?extraOf("edExtra"):0).then(res=>{
+    btn.disabled=false;
+    if(!res.success){toast(res.message,"err");return;}
+    closeSheet(); toast("ပြင်ဆင်ပြီးပါပြီ ✓"); state.year=null; state.recs={};
+    fetchMonth(state.month).then(()=>refreshView());
+  }).catch(()=>{btn.disabled=false;});
+}
+async function deleteEdit(){
+  const e=state.edit;
+  const ok=await confirmBox({title:"ဖျက်မလား?",text:e.rec.date+" ရက်ရဲ့ မှတ်တမ်းကို ဖျက်မှာ သေချာလား?",ok:"ဖျက်မယ်",danger:true});
+  if(!ok)return;
+  call("deleteByRowIndex",token,e.rec.rowIndex,e.rec.sheetName).then(()=>{
+    toast("ဖျက်ပြီးပါပြီ"); state.year=null; state.recs={}; fetchMonth(state.month).then(()=>refreshView());
+  }).catch(()=>{});
+}
+
+/* ---------- export ---------- */
+function exportCsv(){
+  const recs=peek(state.month)||[]; if(!recs.length){toast("Export လုပ်ဖို့ data မရှိပါ","err");return;}
+  const rows=[["DATE","DAY","IN","OUT","HRS","OT","OT PAY","PAY"]].concat(recs.map(r=>[r.date,r.d?DAYS[r.d.getDay()]:"",r.data[1],r.data[2],r.data[3],r.data[4],r.data[5],r.data[6]]));
+  const csv="﻿"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  try{
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+    a.download=state.month+"_"+state.yr+"_"+me.username+".csv"; document.body.appendChild(a); a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},600); toast("CSV ထုတ်ပြီးပါပြီ");
+  }catch(e){toast("CSV ထုတ်မရပါ","err");}
+}
+async function doShare(){
+  const items=pageItems(); if(!items.length){toast("မျှဝေစရာ data မရှိပါ","err");return;}
+  const st=stats(items);
+  const text="KYOE SAR THU — "+state.month+" "+state.yr+"\n"+items[0].date+" → "+items[items.length-1].date+"\nအလုပ်လုပ် "+st.days+" ရက် · OT "+num(st.ot)+" hr\nစုစုပေါင်း "+baht(st.pay);
+  try{if(navigator.share){await navigator.share({text:text});return;}}catch(e){if(e&&e.name==="AbortError")return;}
+  try{await navigator.clipboard.writeText(text);toast("Copy ကူးပြီးပါပြီ — Viber/Messenger မှာ paste လုပ်ပါ");return;}catch(e){}
+  openSheet('<h3 class="sh-t">မျှဝေရန်</h3><p class="muted sm">အောက်က စာကို copy ကူးပါ</p><textarea class="field" readonly id="shareTxt" style="margin-top:10px">'+esc(text)+'</textarea>');
+  setTimeout(()=>{const t=$("#shareTxt");if(t){t.focus();t.select();}},300);
+}
+async function exportPdf() {
+  try {
+    if(!window.jspdf){toast("PDF library မရသေးပါ၊ အင်တာနက်စစ်ပြီး ပြန်ကြိုးစားပါ","err");return;}
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF("p", "mm", "a4");
+
+    const month = state.month;
+    const pageData = pageItems();
+
+    if (!pageData.length) {
+      toast("Export လုပ်ဖို့ data မရှိပါ","err");
+      return;
+    }
+
+    function clean(value) { return String(value ?? "").trim(); }
+
+    function isOffDay(row) {
+      const startTime = clean(row[1]).toUpperCase();
+      const endTime = clean(row[2]).toUpperCase();
+      const payText = clean(row[6]);
+      if (payText.includes("ပိတ်ရက်") || payText.toUpperCase().includes("OFF")) return true;
+      if (startTime === "OFF DAY" && endTime === "OFF DAY") return !(parseFloat(payText.replace(/[^\d.]/g, "")) > 0);
+      return false;
+    }
+
+    function getOT(row) {
+      const value = clean(row[4]).replace(/[^\d.-]/g, "");
+      const ot = parseFloat(value);
+      return Number.isFinite(ot) && ot > 0 ? ot : 0;
+    }
+
+    function getPay(row) {
+      if (isOffDay(row)) return 0;
+      // Sheet ထဲမှာ သိမ်းထားတဲ့ PAY ကို အရင်သုံး (user ရဲ့ rate နဲ့ တွက်ပြီးသား)
+      const stored = parseFloat(clean(row[6]).replace(/[^\d.]/g, ""));
+      if (Number.isFinite(stored)) return stored;
+      const endTime = clean(row[2]).toUpperCase();
+      if (endTime.includes("12:00 PM")) return me.half;
+      return me.daily + (getOT(row) * me.ot);
+    }
+
+    function getDate(row) { return clean(row[0]); }
+
+    function getDayName(dateString) {
+      const parts = dateString.split("-");
+      if (parts.length !== 3) return "";
+      const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const days = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+      return days[date.getDay()];
+    }
+
+    let totalOT = 0;
+    let totalPay = 0;
+    pageData.forEach(item => {
+      const row = item.data;
+      if (!isOffDay(row)) {
+        totalOT += getOT(row);
+        totalPay += getPay(row);
+      }
+    });
+
+    const blue = [20, 95, 190];
+    const darkBlue = [15, 35, 75];
+    const lightBlue = [235, 244, 255];
+    const teal = [46, 196, 182];
+    const gray = [245, 247, 250];
+    const red = [210, 55, 65];
+
+    // HEADER
+    pdf.setFillColor(darkBlue[0], darkBlue[1], darkBlue[2]);
+    pdf.rect(0, 0, 210, 38, "F");
+
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(20);
+    pdf.text("KYOE SAR THU", 105, 15, { align: "center" });
+
+    pdf.setFontSize(13);
+    pdf.setFont("helvetica", "normal");
+    const year = getDate(pageData[0].data).split("-")[0] || new Date().getFullYear();
+    pdf.text(month + " " + year + "  -  " + me.username, 105, 25, { align: "center" });
+
+    pdf.setDrawColor(teal[0], teal[1], teal[2]);
+    pdf.setLineWidth(1.2);
+    pdf.line(15, 32, 195, 32);
+
+    // SUMMARY CARDS
+    let y = 45;
+
+    pdf.setFillColor(lightBlue[0], lightBlue[1], lightBlue[2]);
+    pdf.roundedRect(12, y, 88, 25, 4, 4, "F");
+    pdf.setTextColor(90, 100, 120);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(10);
+    pdf.text("TOTAL( " + pageData.length + " )OVERTIME", 18, y + 8);
+    pdf.setTextColor(blue[0], blue[1], blue[2]);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(17);
+    pdf.text(totalOT.toFixed(2).replace(/\.00$/, "") + " hr", 18, y + 19);
+
+    pdf.setFillColor(255, 248, 220);
+    pdf.roundedRect(110, y, 88, 25, 4, 4, "F");
+    pdf.setTextColor(120, 100, 50);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(10);
+    pdf.text("TOTAL( " + pageData.length + " )DAY", 116, y + 8);
+    pdf.setTextColor(180, 125, 0);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(17);
+    pdf.text("Baht " + totalPay.toFixed(2), 116, y + 19);
+
+    // DATE RANGE
+    y += 34;
+    const firstDate = getDate(pageData[0].data);
+    const lastDate = getDate(pageData[pageData.length - 1].data);
+
+    pdf.setTextColor(210, 55, 65);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(12);
+    pdf.text(firstDate + "  -  " + lastDate, 105, y, { align: "center" });
+
+    y += 8;
+
+    // TABLE HEADER
+    pdf.setFillColor(blue[0], blue[1], blue[2]);
+    pdf.roundedRect(12, y, 186, 10, 2, 2, "F");
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(10);
+    pdf.text("DATE", 17, y + 6.5);
+    pdf.text("DAY", 65, y + 6.5);
+    pdf.text("OT", 105, y + 6.5);
+    pdf.text("PAY", 145, y + 6.5);
+
+    y += 12;
+
+    // LOGO WATERMARK
+    try {
+      const logo = new Image();
+      logo.crossOrigin = "anonymous";
+      logo.src = "https://i.postimg.cc/4KyyNxHX/Logo.png";
+      await new Promise(resolve => {
+        logo.onload = resolve;
+        logo.onerror = resolve;
+        setTimeout(resolve, 4000);
+      });
+      if (logo.complete && logo.naturalWidth > 0) {
+        pdf.setGState(new pdf.GState({ opacity: 0.07 }));
+        pdf.addImage(logo, "PNG", 55, 105, 100, 100);
+        pdf.setGState(new pdf.GState({ opacity: 1 }));
+      }
+    } catch (e) {
+      console.log("Logo unavailable");
+    }
+
+    // TABLE ROWS
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(10);
+
+    const rowH = Math.min(9, Math.max(4.6, (274 - y) / pageData.length));
+    pdf.setFontSize(rowH < 8 ? 8 : 10);
+    pageData.forEach((item, index) => {
+      const row = item.data;
+      const date = getDate(row);
+      const day = getDayName(date);
+      const off = isOffDay(row);
+      const ot = getOT(row);
+      const pay = getPay(row);
+
+      const otText = off ? "OFF" : ot + " hr";
+      const payText = off ? "OFF DAY" : pay.toFixed(2);
+      const rowHeight = rowH;
+
+      if (index % 2 === 0) {
+        pdf.setFillColor(gray[0], gray[1], gray[2]);
+        pdf.rect(12, y - rowHeight * 0.6, 186, rowHeight, "F");
+      }
+
+      pdf.setDrawColor(225, 230, 238);
+      pdf.setLineWidth(0.25);
+      pdf.line(12, y + rowHeight * 0.4, 198, y + rowHeight * 0.4);
+
+      if (off) pdf.setTextColor(red[0], red[1], red[2]);
+      else pdf.setTextColor(35, 45, 60);
+
+      pdf.text(date, 17, y);
+      pdf.text(day, 65, y);
+      pdf.text(otText, 105, y);
+
+      if (!off) pdf.setTextColor(180, 125, 0);
+      pdf.setFont("helvetica", "bold");
+      pdf.text(payText, 145, y);
+      pdf.setFont("helvetica", "normal");
+
+      y += rowHeight;
+    });
+
+    // FOOTER
+    pdf.setDrawColor(teal[0], teal[1], teal[2]);
+    pdf.setLineWidth(0.8);
+    pdf.line(12, 278, 198, 278);
+
+    pdf.setTextColor(120, 130, 145);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(9);
+    pdf.text("DEVELOPER BY BO HEIN", 105, 285, { align: "center" });
+
+    pdf.save(month + "_KYOE SAR THU_Page_" + (state.page + 1) + ".pdf");
+
+  } catch (error) {
+    console.error("PDF Export Error:", error);
+    toast("PDF ထုတ်မရပါ: "+error.message,"err");
+  }
+}
+
+
+/* =====================================================================
+   REPORT
+   ===================================================================== */
+function loadReport(){
+  if(state.year)renderReport(state.year);
+  else $("#reportBody").innerHTML='<div class="stack"><div class="sk" style="height:220px"></div><div class="sk" style="height:64px"></div><div class="sk" style="height:64px"></div></div>';
+  call("getYearSummary",token,state.yr).then(ys=>{state.year=ys; if(state.view==="report")renderReport(ys);}).catch(()=>{
+    if(!state.year)$("#reportBody").innerHTML='<div class="card empty"><div class="em">📡</div>ချိတ်ဆက်လို့ မရပါ<br><button class="btn ghost" style="margin-top:12px" data-act="refresh">ပြန်ကြိုးစားမယ်</button></div>';
+  });
+}
+function renderReport(ys){
+  const tot=ys.reduce((a,m)=>({pay:a.pay+m.pay,ot:a.ot+m.ot,days:a.days+m.days,off:a.off+m.off}),{pay:0,ot:0,days:0,off:0});
+  const max=Math.max(1,...ys.map(m=>m.pay));
+  let bestI=-1; ys.forEach((m,i)=>{if(m.pay>0&&(bestI<0||m.pay>ys[bestI].pay))bestI=i;});
+  const sel=state.yearSel>=0?state.yearSel:(bestI>=0?bestI:new Date().getMonth());
+  const recs=peek(state.month)||[], pr=[]; const PS=psz();for(let i=0;i<recs.length;i+=PS)pr.push(recs.slice(i,i+PS));
+  const ini=["J","F","M","A","M","J","J","A","S","O","N","D"];
+  $("#reportBody").innerHTML='<div class="stack">'+
+    '<div class="rowb"><h3 class="h" style="margin:0 4px">အစီရင်ခံစာ</h3><select id="yearSelR" class="field sel" style="width:auto;min-width:96px"></select></div>'+
+    '<div class="card hero"><div class="muted sm" style="font-weight:600">စုစုပေါင်း ('+state.yr+' · လအားလုံး)</div><div class="big" id="yrPay">'+baht(0)+'</div>'+
+      '<div class="pills"><span class="pill">📅 '+tot.days+' ရက်</span><span class="pill">⏱ OT '+num(tot.ot)+' hr</span><span class="pill">🌴 ပိတ် '+tot.off+' ရက်</span></div></div>'+
+    '<div class="card"><h3 class="h">လအလိုက် ဝင်ငွေ</h3><div class="ybars">'+ys.map((m,i)=>
+      '<button class="bar '+(i===sel?"sel":"")+'" data-act="yb" data-i="'+i+'" style="background:none"><div class="col"><i data-h="'+(m.pay>0?Math.max(7,Math.round(m.pay/max*100)):3)+'" style="'+(m.pay>0?"":"background:var(--line)")+'"></i></div><span>'+ini[i]+'</span></button>').join("")+'</div>'+
+      '<div class="cap" id="yrCap">'+yrCap(ys[sel])+'</div></div>'+
+    (bestI>=0?'<div class="grid3"><div class="stat"><small>အကောင်းဆုံးလ</small><b>'+MONTHS_MM[bestI]+'</b></div><div class="stat"><small>လပျမ်းမျှ</small><b>'+baht(tot.pay/ys.filter(m=>m.count>0).length)+'</b></div><div class="stat"><small>OT ပျမ်းမျှ/လ</small><b>'+num(tot.ot/ys.filter(m=>m.count>0).length)+' hr</b></div></div>':'')+
+    (pr.length?'<div class="card"><h3 class="h">'+MONTHS_MM[MONTHS.indexOf(state.month)]+' · '+perWord()+' အလိုက်</h3>'+pr.map((p,i)=>{const s=stats(p);return '<div class="prow"><span><b>#'+(i+1)+'</b> <span class="muted sm">'+esc(p[0].date.slice(5))+' → '+esc(p[p.length-1].date.slice(5))+'</span></span><span><span class="gold">'+num(s.ot)+' hr</span> · <b>'+baht(s.pay)+'</b></span></div>';}).join("")+'</div>':'')+
+    '<div><h3 class="h" style="margin:6px 4px 10px">လတစ်လချင်း</h3>'+(ys.some(m=>m.count>0)?ys.map((m,i)=>m.count?'<button class="mrow" data-act="openMonth" data-m="'+m.month+'"><div class="nm"><b>'+MONTHS_MM[i]+' · '+m.month+'</b><small>'+m.days+' ရက် · OT '+num(m.ot)+' hr · ပိတ် '+m.off+'</small></div><div class="pay gold">'+baht(m.pay)+'</div><span class="muted">›</span></button>':'').join(""):'<div class="card empty"><div class="em">📊</div>မှတ်တမ်း မရှိသေးပါ</div>')+'</div>'+
+    '</div>';
+  buildYearSelects();
+  countUp($("#yrPay"),tot.pay,"year"+state.yr);
+  animateIn($("#reportBody"));
+}
+function yrCap(m){return m?(m.count?MONTHS_MM[MONTHS.indexOf(m.month)]+' · <span class="gold">'+baht(m.pay)+'</span> · OT '+num(m.ot)+' hr':MONTHS_MM[MONTHS.indexOf(m.month)]+' · မှတ်တမ်းမရှိ'):"";}
+
+/* =====================================================================
+   SETTINGS
+   ===================================================================== */
+function paintAvatar(){
+  const av=$("#avatar"); if(av){av.textContent=me.photo?"":(me.username||"?").charAt(0).toUpperCase();av.style.backgroundImage=me.photo?'url("'+me.photo+'")':"";}
+  const lg=$(".logo"); if(lg)lg.src=me.photo||BRAND;
+  const pd=$("#photoDel"); if(pd)pd.classList.toggle("hidden",!me.photo);
+}
+function pickPhoto(file){
+  if(!file)return;
+  if(!/^image\//.test(file.type)){toast("ပုံဖိုင်ပဲ ရွေးပါ","err");return;}
+  const img=new Image(), url=URL.createObjectURL(file);
+  img.onload=()=>{
+    const S=192, c=document.createElement("canvas"); c.width=c.height=S;
+    const m=Math.min(img.width,img.height), sx=(img.width-m)/2, sy=(img.height-m)/2, g=c.getContext("2d");
+    g.fillStyle="#fff"; g.fillRect(0,0,S,S); g.drawImage(img,sx,sy,m,m,0,0,S,S); URL.revokeObjectURL(url);
+    let q=.82, d=c.toDataURL("image/jpeg",q); while(d.length>40000&&q>.3){q-=.1;d=c.toDataURL("image/jpeg",q);}
+    savePhoto(d);
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);toast("ဒီပုံကို ဖတ်မရပါ (JPG/PNG ရွေးကြည့်ပါ)","err");};
+  img.src=url;
+}
+function savePhoto(d){
+  call("updatePhoto",token,d).then(r=>{
+    if(r.ok){me=r.profile;renderSettings();toast(d?"ပုံ သိမ်းပြီးပါပြီ ✓":"ပုံ ဖျက်ပြီးပါပြီ");}else toast(r.msg,"err");
+  }).catch(()=>{});
+}
+function setPeriod(p){
+  call("updateProfile",token,me.daily,me.ot,me.half,"",p,"").then(pr=>{
+    me=pr; state.page=0; state.unlocked.clear(); renderSettings(); toast("ကာလ ပြောင်းပြီးပါပြီ ✓");
+  }).catch(()=>{});
+}
+function renderSettings(){
+  paintAvatar();
+  $$("#periodSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.p===me.period));
+  $("#setOffPay").value=me.offPay||"";
+  $("#setName").textContent=me.username; $("#setMail").textContent=me.email||"Email မထည့်ရသေးပါ";
+  $("#setDaily").value=me.daily; $("#setOt").value=me.ot; $("#setHalf").value=me.half; $("#setGoal").value=me.goal||"";
+  $("#setEmail").value=me.email||""; applyTheme(store.get(THEME_KEY)||"auto"); applyRange();
+  google.script.run.withSuccessHandler(setBadge).withFailureHandler(()=>{}).supportUnread(token);
+}
+function setBadge(n){const b=$("#supBadge"); if(!b)return; n=+n||0; b.textContent=n>99?"99+":n; b.classList.toggle("hidden",n<=0);}
+
+/* =====================================================================
+   SUPPORT CHAT (user)
+   ===================================================================== */
+let chatT=null;
+function bubbles(msgs,mine){
+  if(!msgs.length)return '<div class="chat-empty muted">👋 မေးချင်တာ၊ ပြဿနာရှိတာ ရေးပို့လိုက်ပါ။<br>Admin က ပြန်ဖြေပေးပါမယ်</div>';
+  let last="";
+  return msgs.map(m=>{const day=m.t.slice(0,10); const sep=day!==last?'<div class="dsep">'+esc(day)+'</div>':""; last=day;
+    return sep+'<div class="bub '+(m.from===mine?"me":"them")+'"><div>'+esc(m.text)+'</div><small>'+esc(m.t.slice(11))+'</small></div>';}).join("");
+}
+function paintChat(box,msgs,mine,force){
+  const sig=msgs.length+"|"+(msgs.length?msgs[msgs.length-1].t+msgs[msgs.length-1].text:"");
+  if(!force&&box.dataset.sig===sig)return;
+  const near=box.scrollHeight-box.scrollTop-box.clientHeight<90;
+  box.dataset.sig=sig; box.innerHTML=bubbles(msgs,mine);
+  if(near||force)box.scrollTop=box.scrollHeight;
+}
+function pollChat(force){
+  google.script.run.withSuccessHandler(r=>{
+    if(r&&r.ok&&!sendBusy&&!$("#chat").classList.contains("hidden")){paintChat($("#chatBody"),r.msgs,"USER",force);setBadge(0);}
+  }).withFailureHandler(e=>{const m=(e&&e.message)||""; if(m.indexOf("AUTH")>=0)handleFail(e);}).getSupport(token);
+}
+function openSupport(){
+  closeSheet(); $("#chat").classList.remove("hidden"); const b=$("#chatBody"); b.dataset.sig=""; b.innerHTML='<div class="chat-empty muted">...</div>';
+  pollChat(true); clearInterval(chatT); chatT=setInterval(()=>{if(!document.hidden)pollChat();},8000);
+  setTimeout(()=>$("#chatIn").focus(),300);
+}
+function closeSupport(){clearInterval(chatT);chatT=null;$("#chat").classList.add("hidden");}
+function addPending(box,text){
+  const e=box.querySelector(".chat-empty"); if(e)e.remove();
+  box.insertAdjacentHTML("beforeend",'<div class="bub me pend"><div>'+esc(text)+'</div><small>ပို့နေသည်…</small></div>'); box.scrollTop=box.scrollHeight; return box.lastElementChild;
+}
+let sendBusy=0;
+function sendChat(){
+  const i=$("#chatIn"),t=i.value.trim(); if(!t)return;
+  i.value="";i.style.height=""; const el=addPending($("#chatBody"),t); sendBusy++;
+  call("sendSupport",token,t).then(r=>{
+    sendBusy--;
+    if(r&&r.ok)pollChat(true); else {el.remove();i.value=t;toast((r&&r.msg)||"မပို့နိုင်ပါ","err");}
+  }).catch(()=>{sendBusy--;el.remove();i.value=t;});
+}
+
+/* =====================================================================
+   ADMIN
+   ===================================================================== */
+const ADM_KEY="kst_admin_v1";
+let admTok=null, admTab="users", admT=null, admUser=null, admUsers=[];
+const EV_LABEL={LOGIN:["🟢","Login ဝင်"],LOGOUT:["⚪","Logout ထွက်"],REGISTER:["🆕","အကောင့်အသစ်ဖွင့်"],RESUME:["🔄","App ပြန်ဖွင့်"],LOGIN_FAIL:["⚠️","Password မှား"],
+  LOGIN_PENDING:["⏳","ဝင်ကြည့် (ခွင့်ပြုချက်မရသေး)"],LOGIN_BLOCKED:["⛔","ဝင်ကြည့် (ပိတ်ထား)"],ADMIN_APPROVED:["✅","Admin ခွင့်ပြုလိုက်"],ADMIN_BLOCKED:["⛔","Admin ပိတ်လိုက်"],ADMIN_PENDING:["⏳","Admin စောင့်ခိုင်းလိုက်"]};
+function acall(fn,...args){
+  return new Promise((res,rej)=>{
+    const run=google.script.run.withSuccessHandler(res).withFailureHandler(err=>{handleFail(err);rej(err);});
+    run[fn].apply(run,[admTok].concat(args));
+  });
+}
+function admShow(loggedIn){
+  $("#admLogin").style.display=loggedIn?"none":"";
+  const m=$("#admMain"); m.classList.toggle("hidden",!loggedIn); m.style.display=loggedIn?"flex":"none";
+  $("#admRef").classList.toggle("hidden",!loggedIn); $("#admOut").classList.toggle("hidden",!loggedIn);
+  $("#admSub").textContent=loggedIn?"စီမံခန့်ခွဲရန်":"ဝင်ရောက်ရန်";
+}
+function openAdmin(){
+  $("#admin").classList.remove("hidden"); admTok=store.get(ADM_KEY);
+  if(admTok){admShow(true);admLoad();} else {admShow(false);setTimeout(()=>$("#admPass").focus(),250);}
+}
+function admLocalOut(){admTok=null;store.del(ADM_KEY);clearInterval(admT);$("#admChat").classList.add("hidden");admShow(false);}
+function closeAdmin(){clearInterval(admT);$("#admChat").classList.add("hidden");$("#admin").classList.add("hidden");}
+function adminLogin(btn){
+  const pw=$("#admPass").value; if(!pw){toast("Password ထည့်ပါ","err");return;}
+  btn.disabled=true;
+  call("adminLogin",pw).then(r=>{
+    btn.disabled=false;
+    if(!r||!r.ok){toast((r&&r.msg)||"မဝင်နိုင်ပါ","err");return;}
+    admTok=r.token; store.set(ADM_KEY,admTok); $("#admPass").value=""; admShow(true); admTab="users"; admLoad();
+  }).catch(()=>{btn.disabled=false;});
+}
+function admLoad(){
+  $$("#admTabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===admTab));
+  clearInterval(admT);
+  const body=$("#admBody"); body.innerHTML='<div class="chat-empty muted">...</div>';
+  if(admTab==="users")admUsersView();
+  else if(admTab==="act")admActView();
+  else admChatsView();
+}
+function admBadges(){
+  const pend=admUsers.filter(u=>u.status==="PENDING").length, unread=admUsers.reduce((a,u)=>a+(u.unread||0),0);
+  const tb=$$("#admTabs button");
+  tb[0].innerHTML="👥 အသုံးပြုသူ"+(pend?'<b class="badge">'+pend+'</b>':"");
+  tb[2].innerHTML="💬 Chat"+(unread?'<b class="badge">'+unread+'</b>':"");
+}
+function admUsersView(){
+  acall("adminOverview").then(r=>{
+    if(!r||!r.ok)return; admUsers=r.users; admBadges(); if(admTab!=="users")return;
+    const order={PENDING:0,APPROVED:1,BLOCKED:2};
+    const list=admUsers.slice().sort((a,b)=>(order[a.status]-order[b.status])||String(b.created).localeCompare(String(a.created)));
+    $("#admBody").innerHTML='<p class="muted sm" style="text-align:center">စုစုပေါင်း '+list.length+' ယောက်</p>'+list.map(u=>{
+      const acts=u.status==="PENDING"?'<button class="btn primary" data-act="admSet" data-u="'+esc(u.username)+'" data-s="APPROVED">✅ ခွင့်ပြုမယ်</button><button class="btn danger" data-act="admSet" data-u="'+esc(u.username)+'" data-s="BLOCKED">⛔ ပိတ်မယ်</button>'
+        :u.status==="APPROVED"?'<button class="btn danger" data-act="admSet" data-u="'+esc(u.username)+'" data-s="BLOCKED">⛔ ပိတ်မယ်</button>'
+        :'<button class="btn primary" data-act="admSet" data-u="'+esc(u.username)+'" data-s="APPROVED">✅ ပြန်ဖွင့်မယ်</button>';
+      return '<div class="card urow"><div class="top2"><div><b>'+esc(u.username)+'</b><div class="em2">'+esc(u.email||"—")+'</div></div><span class="st '+u.status+'">'+({PENDING:"စောင့်ဆိုင်း",APPROVED:"အသုံးပြုခွင့်ရှိ",BLOCKED:"ပိတ်ထား"}[u.status]||u.status)+'</span></div>'+
+        '<div class="muted sm" style="margin-top:6px">ဖွင့်ခဲ့: '+esc(u.created||"—")+' · နောက်ဆုံးဝင်: '+esc(u.last||"—")+(u.unread?' · 💬 '+u.unread:"")+'</div><div class="acts">'+acts+'</div></div>';
+    }).join("");
+  }).catch(()=>{});
+}
+function admSet(a){
+  const u=a.dataset.u,s=a.dataset.s;
+  const go_=()=>{a.disabled=true;acall("adminSetStatus",u,s).then(r=>{if(r&&r.ok){admUsers=r.users;toast(s==="APPROVED"?"ခွင့်ပြုပြီးပါပြီ ✓":"ပိတ်ပြီးပါပြီ");admUsersView();}else{a.disabled=false;toast((r&&r.msg)||"မအောင်မြင်ပါ","err");}}).catch(()=>{a.disabled=false;});};
+  if(s==="BLOCKED")confirmBox({title:u+" ကို ပိတ်မလား?",text:"ဝင်ထားတဲ့ စက်တွေပါ ချက်ချင်း logout ဖြစ်သွားမယ်",ok:"ပိတ်မယ်",danger:true}).then(y=>{if(y)go_();});
+  else go_();
+}
+function admActView(){
+  acall("adminActivity",300).then(r=>{
+    if(!r||!r.ok||admTab!=="act")return;
+    $("#admBody").innerHTML=r.items.length?r.items.map(i=>{const l=EV_LABEL[i.ev]||["•",i.ev];
+      return '<div class="card arow"><span class="ic">'+l[0]+'</span><div><b>'+esc(i.user)+'</b> <span class="muted sm">'+esc(l[1])+'</span><br><small>'+esc(i.email||"")+' · '+esc(i.t)+'</small></div></div>';}).join(""):'<div class="chat-empty muted">မှတ်တမ်း မရှိသေးပါ</div>';
+  }).catch(()=>{});
+}
+function admChatsView(){
+  const load=()=>acall("adminChatList").then(r=>{
+    if(!r||!r.ok||admTab!=="chat")return;
+    admUsers.forEach(u=>u.unread=0); r.threads.forEach(t=>{const u=admUsers.find(x=>x.username===t.user);if(u)u.unread=t.unread;}); admBadges();
+    $("#admBody").innerHTML=r.threads.length?r.threads.map(t=>'<button class="card urow trow" data-act="admOpenChat" data-u="'+esc(t.user)+'"><div class="l"><b>'+esc(t.user)+'</b><span>'+(t.from==="ADMIN"?"သင်: ":"")+esc(t.last)+'</span></div><div style="text-align:right"><small class="muted">'+esc((t.t||"").slice(5))+'</small>'+(t.unread?'<b class="badge">'+t.unread+'</b>':"")+'</div></button>').join(""):'<div class="chat-empty muted">Chat မရှိသေးပါ</div>';
+  }).catch(()=>{});
+  load(); admT=setInterval(()=>{if(!document.hidden)load();},15000);
+}
+function admOpenChat(user){
+  admUser=user; const u=admUsers.find(x=>x.username===user);
+  $("#admChatName").textContent=user; $("#admChatMail").textContent=u?u.email:"";
+  const b=$("#admChatBody"); b.dataset.sig=""; b.innerHTML='<div class="chat-empty muted">...</div>';
+  $("#admChat").classList.remove("hidden"); admPoll(true);
+  clearInterval(admT); admT=setInterval(()=>{if(!document.hidden)admPoll();},8000);
+}
+function admPoll(force){
+  if(!admUser)return;
+  acall("adminGetChat",admUser).then(r=>{ if(r&&r.ok&&!sendBusy&&!$("#admChat").classList.contains("hidden"))paintChat($("#admChatBody"),r.msgs,"ADMIN",force); }).catch(()=>{});
+}
+function admChatBack(){admUser=null;$("#admChat").classList.add("hidden");admLoad();}
+function admSend(){
+  const i=$("#admIn"),t=i.value.trim(); if(!t||!admUser)return;
+  i.value="";i.style.height=""; const el=addPending($("#admChatBody"),t); sendBusy++;
+  acall("adminReply",admUser,t).then(r=>{
+    sendBusy--;
+    if(r&&r.ok)admPoll(true); else {el.remove();i.value=t;toast((r&&r.msg)||"မပို့နိုင်ပါ","err");}
+  }).catch(()=>{sendBusy--;el.remove();i.value=t;});
+}
+function saveRates(){
+  call("updateProfile",token,$("#setDaily").value,$("#setOt").value,$("#setHalf").value,$("#setGoal").value||0,me.period,$("#setOffPay").value||0).then(p=>{
+    me=p; renderSettings(); toast("သိမ်းပြီးပါပြီ ✓");
+  }).catch(()=>{});
+}
+function saveEmail(){
+  const v=$("#setEmail").value.trim(); if(!validEmail(v)){toast("Email ပုံစံ မမှန်ပါ","err");return;}
+  call("updateEmail",token,v).then(r=>{if(r.ok){me=r.profile;renderSettings();toast("Email သိမ်းပြီးပါပြီ ✓");}else toast(r.msg,"err");}).catch(()=>{});
+}
+function changePass(){
+  call("changePassword",token,$("#oldPass").value,$("#newPass").value).then(r=>{
+    if(r.ok){token=r.token; if(store.get(TOKEN_KEY))store.set(TOKEN_KEY,token); $("#oldPass").value="";$("#newPass").value="";toast("Password ပြောင်းပြီးပါပြီ ✓");}
+    else toast(r.msg,"err");
+  }).catch(()=>{});
+}
+
+/* =====================================================================
+   EVENTS
+   ===================================================================== */
+function onChip(box,v){
+  if(box==="chipsSingle"){const was=state.add.end;state.add.end=v;if(v==="OFF DAY"&&was!==v)$("#offPayS").value=me.offPay||0;$("#chipsSingle").innerHTML=chipsHtml(v);$("#offBoxS").classList.toggle("hidden",v!=="OFF DAY");$("#addPreview").innerHTML=pvHtml(calcOpt(v,extraOf("offPayS")));}
+  else if(box==="chipsBulk"){state.bulk.end=v;$("#chipsBulk").innerHTML=chipsHtml(v);updateBulkInfo();}
+  else if(box==="edChips"){const was=state.edit.end;state.edit.end=v;if(v==="OFF DAY"&&was!==v)$("#edExtra").value=me.offPay||0;$("#edChips").innerHTML=chipsHtml(v);$("#offBoxE").classList.toggle("hidden",v!=="OFF DAY");$("#edPreview").innerHTML=pvHtml(calcOpt(v,extraOf("edExtra")));}
+}
+const ACTIONS={
+  auth:()=>submitAuth(), authToggle:()=>toggleAuth(),
+  refresh:()=>{const b=$("#btnRefresh");b.classList.add("spin");setTimeout(()=>b.classList.remove("spin"),900);refreshView();},
+  dateToday:()=>{$("#addDate").value=todayStr();updateDup();},
+  dateYest:()=>{const d=new Date();d.setDate(d.getDate()-1);$("#addDate").value=dateToStr(d);updateDup();},
+  chip:a=>onChip(a.closest(".opts").id,a.dataset.v),
+  addOne:()=>submitAdd(), addBulk:()=>submitBulk(),
+  toggleBulk:a=>{const open=$("#bulkBox").classList.toggle("hidden");a.classList.toggle("open",!open);},
+  wd:a=>{const i=+a.dataset.i; if(state.bulk.skip.has(i))state.bulk.skip.delete(i); else state.bulk.skip.add(i); a.classList.toggle("on");updateBulkInfo();},
+  quick:a=>quickAdd(a.dataset.v),
+  bmode:a=>{state.bulk.mode=a.dataset.m;$$("#bulkModeSeg button").forEach(b=>b.classList.toggle("on",b===a));updateBulkInfo();},
+  period:a=>setPeriod(+a.dataset.p),
+  resendCode:()=>resendCode(), photoPick:()=>$("#photoIn").click(), photoDel:()=>savePhoto(""),
+  editToday:()=>{const td=todayStr();for(const k of Object.keys(state.recs)){const r=state.recs[k].find(x=>x.date===td);if(r){const i=k.indexOf("-");state.yr=+k.slice(0,i);state.month=k.slice(i+1);state.monthPicked=true;openEdit(r);return;}}},
+  pg:a=>{state.page+=+a.dataset.d;state.unlocked.clear();renderList();window.scrollTo(0,0);},
+  edit:a=>onEdit(+a.dataset.i),
+  unlock:()=>{state.unlocked.add(pageKey());renderList();toast("ပြင်လို့ရပါပြီ");},
+  relock:()=>{state.unlocked.delete(pageKey());renderList();},
+  edSave:()=>saveEdit(), edDelete:()=>deleteEdit(),
+  pdf:()=>exportPdf(), csv:()=>exportCsv(), share:()=>doShare(),
+  yb:a=>{const i=+a.dataset.i;state.yearSel=i;$$("#reportBody .ybars .bar").forEach((b,k)=>b.classList.toggle("sel",k===i));$("#yrCap").innerHTML=yrCap(state.year[i]);},
+  openMonth:a=>{state.month=a.dataset.m;state.monthPicked=true;state.page=0;state.unlocked.clear();go("list");},
+  theme:a=>setTheme(a.dataset.t),
+  rangeColor:a=>{store.set(RANGE_KEY,a.dataset.c);applyRange();},
+  saveRates:()=>saveRates(), saveEmail:()=>saveEmail(), changePass:()=>changePass(),
+  logout:()=>logout(),
+  openSupport:()=>openSupport(), chatBack:()=>closeSupport(), chatSend:()=>sendChat(),
+  openAdmin:()=>openAdmin(), adminBack:()=>closeAdmin(), adminLogin:a=>adminLogin(a),
+  adminOut:()=>{const t=admTok; if(t)try{google.script.run.withFailureHandler(()=>{}).adminLogout(t);}catch(e){} admLocalOut();},
+  admRefresh:()=>admLoad(), admTab:a=>{admTab=a.dataset.t;admLoad();},
+  admSet:a=>admSet(a), admOpenChat:a=>admOpenChat(a.dataset.u), admChatBack:()=>admChatBack(), admSend:()=>admSend(),
+  askMailSave:a=>saveAskMail(a),
+  dlgYes:()=>{const r=dlgResolve;dlgResolve=null;closeSheet();if(r)r(true);},
+  dlgNo:()=>closeSheet(),
+  toastAction:()=>{const f=toastAction;$("#toast").classList.remove("show");if(f)f();}
+};
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]"); if(g){e.preventDefault();go(g.dataset.go);return;}
+  const a=e.target.closest("[data-act]"); if(!a)return;
+  const f=ACTIONS[a.dataset.act]; if(f)f(a,e);
+});
+$("#overlay").addEventListener("click",e=>{if(e.target.id==="overlay"&&!$("#overlay").dataset.persist)closeSheet();});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&$("#overlay").classList.contains("open")&&!$("#overlay").dataset.persist)closeSheet();
+  if(e.key==="Enter"){
+    const id=e.target&&e.target.id;
+    if(["username","password","password2","regEmail","regDaily","regOt","regCode"].indexOf(id)>=0)submitAuth();
+    if(id==="askMail"){const b=$('[data-act="askMailSave"]');if(b)b.click();}
+    if(id==="admPass"){const b=$('[data-act="adminLogin"]');if(b)b.click();}
+    if((id==="chatIn"||id==="admIn")&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(id==="chatIn")sendChat();else admSend();}
+  }
+});
+$("#addDate").addEventListener("change",updateDup);
+$("#regEmail").addEventListener("input",()=>{if(state.codeSent&&$("#regEmail").value.trim().toLowerCase()!==state.codeSent)resetCode();});
+$("#photoIn").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";pickPhoto(f);});
+document.addEventListener("input",e=>{
+  const id=e.target&&e.target.id;
+  if(id==="offPayS")$("#addPreview").innerHTML=pvHtml(calcOpt(state.add.end,extraOf("offPayS")));
+  else if(id==="offPayB")updateBulkInfo();
+  else if(id==="edExtra")$("#edPreview").innerHTML=pvHtml(calcOpt(state.edit.end,extraOf("edExtra")));
+});
+["bulkStart","bulkEnd"].forEach(id=>$("#"+id).addEventListener("change",updateBulkInfo));
+$("#yearSel").addEventListener("change",e=>onYear(e.target.value));
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="yearSelR")onYear(e.target.value);});
+$("#monthSel").addEventListener("change",e=>{state.month=e.target.value;state.monthPicked=true;state.page=0;state.unlocked.clear();loadList();});
+
+/* ---------- password ပြ/ဖျောက် ---------- */
+$$("input[type=password]").forEach(i=>{
+  const w=document.createElement("div"); w.className="pwwrap"; i.parentNode.insertBefore(w,i); w.appendChild(i);
+  const b=document.createElement("button"); b.type="button"; b.className="eye"; b.setAttribute("aria-label","Password ပြ/ဖျောက်"); b.textContent="👁";
+  b.addEventListener("click",()=>{const show=i.type==="password"; i.type=show?"text":"password"; b.classList.toggle("on",show); b.textContent=show?"🙈":"👁";});
+  w.appendChild(b);
+});
+
+/* ---------- boot ---------- */
+applyTheme(store.get(THEME_KEY)||"auto");
+applyRange();
+if(window.matchMedia){try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if((store.get(THEME_KEY)||"auto")==="auto")applyTheme("auto");});}catch(e){}}
+document.addEventListener("input",e=>{const t=e.target; if(t&&(t.id==="chatIn"||t.id==="admIn")){t.style.height="auto";t.style.height=Math.min(110,t.scrollHeight)+"px";}});
+tryResume();
+</script>
+</body>
+</html>
